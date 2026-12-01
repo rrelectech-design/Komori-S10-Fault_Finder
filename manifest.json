@@ -1,16 +1,19 @@
 {
+  "id": "https://github.io",
   "name": "Komori L-437SIII Fault Finder",
   "short_name": "Komori L437",
-  "start_url": "/Komori-S10-Fault_Finder/",
+  "start_url": "https://github.io",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#1a365d",
   "theme_color": "#1a365d",
   "description": "Komori L-437SIII Complete Troubleshooting & Schematic Guide",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://github.ioicon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
