@@ -44,7 +44,10 @@ details.menu:target>summary{background:#dc2626;color:#fff}
   .meter, .retro { font-size: 14px; }
   .btn-p { float: none; display: inline-block; margin: 0 0 8px 0; padding: 8px 14px; font-size: 13px; }
 }
-</style>
+</style>@media (max-width: 850px) {
+  .btn-p { float: none !important; display: block !important; width: 100% !important; text-align: center !important; padding: 10px !important; font-size: 14px !important; margin-bottom: 10px !important; }
+}
+
 </head>
 <body>
 
@@ -196,7 +199,7 @@ document.addEventListener('click', function(e) {
         e.preventDefault();
         var href = link.getAttribute('href');
         if (window.innerWidth <= 850) {
-            window.location.href = href;
+            window.location.assign('https://github.io' + href);
         } else {
             var box = document.getElementById('pdf_box');
             box.innerHTML = 
@@ -204,16 +207,6 @@ document.addEventListener('click', function(e) {
                 '<embed src="' + href + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
         }
     }
-});
-
-document.querySelectorAll('.q-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        var targetId = this.getAttribute('href').replace('#', '');
-        document.querySelectorAll('details.menu').forEach(function(d) {
-            if (targetId === 'all') { d.open = false; }
-            else { d.open = (d.id === targetId); }
-        });
-    });
 });
 </script>
 
