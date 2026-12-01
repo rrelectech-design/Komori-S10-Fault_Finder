@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<title>Komori L-437SIII Complete Fault Finder + Retrofit + PDF</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
+.top{background:#1a365d;color:#fff;padding:10px 20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:17px}
+.wrap{display:flex;min-height:calc(100vh - 42px)}
+.left{width:54%;padding:14px;background:#f8fafc;border-right:3px solid #cbd5e1}
+.right{width:46%;position:sticky;top:42px;height:calc(100vh - 42px);background:#334155;display:flex;flex-direction:column}
+.quick-bar{background:#dbeafe;border:2px solid #2563eb;padding:10px;border-radius:8px;margin-bottom:14px}
+.quick-title{font-size:13px;font-weight:bold;color:#1e3a8a;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.q-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.q-btn{background:#2563eb;color:#fff;text-decoration:none;padding:7px 5px;border-radius:5px;font-size:11.5px;font-weight:bold;text-align:center}
+.q-btn-red{background:#b91c1c}
+.q-btn-imp{background:#0f766e}
+.q-btn-all{background:#334155;padding:4px 10px;font-size:11.5px}
+details.menu{border:2px solid #cbd5e1;border-radius:8px;margin-bottom:10px;background:#fff;scroll-margin-top:60px}
+details.menu>summary{padding:11px 13px;font-size:14.5px;font-weight:bold;color:#1e40af;cursor:pointer;list-style:none}
+details.menu[open]>summary{background:#2563eb;color:#fff}
+details.menu:target{border:3px solid #dc2626;box-shadow:0 0 12px rgba(220,38,38,0.35)}
+details.menu:target>summary{background:#dc2626;color:#fff}
+.body{padding:12px;border-top:1px solid #cbd5e1}
+.step{background:#eff6ff;border-left:5px solid #2563eb;padding:10px 12px;margin-bottom:8px;border-radius:5px;font-size:13px;line-height:1.5}
+.meter{background:#fffbeb;border-left:4px solid #d97706;padding:7px 10px;margin:7px 0;font-size:12px}
+.retro{background:#f0fdf4;border-left:4px solid #16a34a;padding:7px 10px;margin-top:7px;font-size:12px;color:#14532d}
+.btn-p{background:#0284c7;color:#fff;text-decoration:none;padding:3px 8px;border-radius:4px;font-size:11.5px;float:right}
+iframe{width:100%;flex:1;border:none}
+</style>
+</head><link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+
+<body>
+
+<div class="top">
+<h1>KOMORI L-437SIII / L-407SIII Complete Fault Finder & Retrofit Guide</h1>
+<span style="font-size:12px;color:#93c5fd">27-Sheet Live Schematic</span>
+</div>
+
+<div class="wrap">
+<div class="left" id="all">
+
+<div class="quick-bar">
+<div class="quick-title">
+<span>⚡ Quick Complaint Filter (கிளிக் செய்தால் சிவப்பு நிறத்தில் ஹைலைட் ஆகும்):</span>
+<a class="q-btn q-btn-all" href="#all">Top ⬆</a>
+</div>
+<div class="q-grid">
+<a class="q-btn q-btn-red" href="#c_bell">Bell Not Working</a>
+<a class="q-btn q-btn-red" href="#c_blower">Blower Not Working</a>
+<a class="q-btn q-btn-red" href="#c_inch">Inching Not Working</a>
+<a class="q-btn q-btn-red" href="#c_slower">Slower Not Working</a>
+<a class="q-btn q-btn-red" href="#c_run">Run / Slow / Fast</a>
+<a class="q-btn q-btn-imp" href="#imp_u1">1st Unit Imp (CX4➔CX5)</a>
+<a class="q-btn q-btn-imp" href="#imp_u2">2nd/3rd/4th Unit Imp</a>
+<a class="q-btn" href="#m_pile">Feeder Pile Motor</a>
+<a class="q-btn" href="#m_air">Air Motor (Pump)</a>
+<a class="q-btn" href="#m_del">Delivery Motor</a>
+<a class="q-btn" href="#m_del_pile">Delivery Pile Motor</a>
+<a class="q-btn" href="#c_power">No Power / Safety</a>
+</div>
+</div>
+
+<details class="menu" id="c_bell" open>
+<summary>1. Bell Not Working (எச்சரிக்கை மணி அடிக்கவில்லை - Page 4)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Page 4</a>
+<strong>Check:</strong> Safety Relays MX0–MX3, MX11 (<a href="L437SIII_Diagram.pdf#page=2" target="pdf">Page 2</a>, <a href="L437SIII_Diagram.pdf#page=3" target="pdf">3</a>) ஆன் ஆகி, READY அழுத்தும்போது <strong>MX4</strong> ஒட்டி <strong>MT1</strong> டைமர் வழியாக <strong>BEL</strong> அடிக்க வேண்டும்.
+<div class="meter">🔴 Red: <strong>Bell (BEL)</strong> Terminal | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong> (வந்தால் Bell Coil பழுது).</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>220V AC Industrial Electronic Piezo Buzzer</strong> பொருத்தலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="c_blower" open>
+<summary>2. Blower Not Working (MBM ப்ளோவர் ஓடவில்லை / Ready ஹோல்ட் ஆகவில்லை)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=1" target="pdf">📄 Page 1</a>
+<strong>Check:</strong> 1) <strong>MBM Overload Relay</strong> (Page 1) டிரிப் ஆகியுள்ளதா எனப் பார்த்து Reset செய்யவும். 2) <strong>MX4</strong> ஒட்டி <strong>MX13</strong> ஹோல்ட் ஆக Chucker Plate சுவிட்சுகள் (<strong>LS-C01–C08</strong> - <a href="L437SIII_Diagram.pdf#page=3" target="pdf">Page 3</a>) & Motor Guard (78 - <a href="L437SIII_Diagram.pdf#page=5" target="pdf">Page 5</a>) செக் செய்யவும்.
+<div class="meter">🔴 Red: <strong>MX13 & MBM Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>Schneider LRD08 Thermal Overload Relay</strong> மாற்றலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="c_inch" open>
+<summary>3. Machine Inching Not Working (Inch வேலை செய்யவில்லை - Page 4)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Page 4</a>
+<strong>Check:</strong> MX13 & MBM ஹோல்ட் ஆகி, Oil Pump (<strong>OM</strong> - <a href="L437SIII_Diagram.pdf#page=13" target="pdf">Page 13</a>) ஓட வேண்டும். INCH அழுத்தும்போது <strong>MX5, MX14, MFM/MRM</strong> ஒட்டி Main Brake (MB - <a href="L437SIII_Diagram.pdf#page=5" target="pdf">Page 5</a>) ரிலீஸ் ஆக வேண்டும்.
+<div class="meter">🔴 Red: <strong>MFM Coil</strong> (AC 200V) & Brake <strong>PA (+)</strong> (DC 90V–110V) | ⚫ Black: <strong>(2) / NA (-)</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>90V–110V DC Bridge Brake Rectifier (ZLKS1-99-4)</strong> மாற்றலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="c_slower" open>
+<summary>4. Slower Not Working (மிக மெதுவான வேகம் / Slower வேலை செய்யவில்லை)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=5" target="pdf">📄 Page 5</a>
+<strong>Check:</strong> SLOWER பட்டன் அழுத்தும்போது <strong>MX7</strong> ரிலே (<a href="L437SIII_Diagram.pdf#page=4" target="pdf">Page 4</a>), Field Regulator (<strong>76-5</strong> - Page 5) மற்றும் C-FL போர்டு (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>) செக் செய்யவும்.
+<div class="meter">🔴 Red: <strong>MX7 Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
+</div></div></details>
+
+<details class="menu" id="c_run" open>
+<summary>5. Run / Slow / Fast Not Working (தொடர் ஓட்டம் & வேகம் கூடவில்லை)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Page 4</a>
+<strong>Check:</strong> RUN அழுத்தும்போது <strong>MX6</strong> ஹோல்ட் ஆக வேண்டும். FAST அழுத்தும்போது <strong>MX8</strong> & Timers (<strong>MT2, MT3</strong>), Speed Pot (<strong>RH 1KΩ</strong>) மற்றும் C-FL Drive (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>) செக் செய்யவும்.
+<div class="meter">🔴 Red: <strong>MX6 & MX8 Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>Parker / ABB DC Drive (DCS550)</strong> அல்லது <strong>3-Phase Motor + VFD</strong> Retrofit செய்யலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="imp_u1" open>
+<summary>6A. 1st Unit Impression Work Aagala (CX4 ➔ CX5 ➔ 1st Unit Solenoid)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=14" target="pdf">📄 Page 14</a>
+<strong>Check:</strong> முதலில் <strong>CX4</strong> ஆன் ஆகி, பின் 1st Unit-க்கான <strong>CX5</strong> ஆன் ஆக வேண்டும் (Page 14). <a href="L437SIII_Diagram.pdf#page=12" target="pdf">Page 12</a>-ல் <strong>CP-C1 (2A)</strong> & <strong>ER-C1</strong> ரெக்டிஃபையர் செக் செய்யவும்.
+<div class="meter">🔴 Red: <strong>CX4, CX5 Coil</strong> / Terminal <strong>66</strong> | ⚫ Black: <strong>(2) / 66A</strong> ➔ <strong>AC 200V / DC 24V–90V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>24V DC SMC/Festo Solenoid Valve + Bridge Rectifier (KBPC3510)</strong> மாற்றலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="imp_u2" open>
+<summary>6B. 2nd, 3rd & 4th Unit Impression & Sensors (மற்ற யூனிட் இம்ப்ரஷன்)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=12" target="pdf">📄 Page 12</a>
+<strong>Check:</strong> 2nd: <strong>CP-C2, ER-C2 (67/67A)</strong> | 3rd: <strong>CP-C3, ER-C3 (68/68A)</strong> | 4th: <strong>CP-C4, ER-C4 (69/69A)</strong>. Sensors: EYEKOM (<a href="L437SIII_Diagram.pdf#page=15" target="pdf">Page 15</a>) & KOMOTRON (<a href="L437SIII_Diagram.pdf#page=16" target="pdf">Page 16</a>).
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>Keyence / Sick Fiber-Optic Double Sheet Sensors</strong> பொருத்தலாம்.</div>
+</div></div></details>
+<details class="menu" id="m_pile" open>
+<summary>7. Feeder Pile Motor Fault & Hoist (ஃபீடர் பைல் மோட்டார் + Retrofit)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=21" target="pdf">📄 Page 21</a>
+<strong>Check:</strong> Feeder Pile Motor (FM - 4P 0.4kW / 12P 0.1kW), Contactors <strong>FM1 (UP), FM2 (DOWN), FM3 (Auto-Rise)</strong>, Fuses (CF 10A, 5A), <a href="L437SIII_Diagram.pdf#page=22" target="pdf">Page 22</a> LS-FU1, LS-FD, LS-FF & Brake (MJB-140).
+<div class="meter">🔴 Red: Wire <strong>RC / FM1, FM2 Coil</strong> | ⚫ Black: <strong>SC</strong> ➔ <strong>AC 200V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>0.5HP 3-Phase Induction Motor + Mini VFD (Delta VFD-EL) + Omron Level Sensor</strong> பொருத்தலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="m_air" open>
+<summary>8. Air Motor Fault / Feeder Pump & Clutch (ஏர் பம்ப் மோட்டார் + Retrofit)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=6" target="pdf">📄 Page 6</a>
+<strong>Check:</strong> Feeder Air Pump Motor (<strong>M4 - 3.7kW</strong>), Contactor <strong>FP</strong>, NFB-5 (30AT), Overload <strong>OL-X (12-18A)</strong>, Oil Level (LP) & Clutch <strong>STC 86</strong> (<a href="L437SIII_Diagram.pdf#page=22" target="pdf">Page 22</a>, GF 2A, DS-1K).
+<div class="meter">🔴 Red: Clutch <strong>STC 86 (+)</strong> | ⚫ Black: <strong>(-)</strong> ➔ <strong>DC 24V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>24V DC SMPS (5A MeanWell) + Schneider EOCR-SS Protection Relay</strong> பொருத்தலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="m_del" open>
+<summary>9A. Delivery Motor Fault (Delivery Air Pumps & Vacuum Wheel MDQ)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=20" target="pdf">📄 Page 20</a>
+<strong>Check:</strong> NFB-8 (60AT), Air Pumps <strong>M71 (2.3kW), M73 (2.3kW), M9 (DP1–DP3)</strong>, Overloads (OL-71/73/9) & Vacuum Wheel DC Motor (<strong>MDQ - DC 200W</strong>, TR-DQ, APR-VA).
+<div class="meter">🔴 Red: NFB-8 / MDQ (+) | ⚫ Black: (-) ➔ <strong>AC 200V / DC 90V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>200W Universal DC Speed Drive (KBIC-120) + Schneider Contactors</strong> மாற்றலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="m_del_pile" open>
+<summary>9B. Delivery Pile Motor Fault (டெலிவரி பைல் மோட்டார் M8 + Retrofit)</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=19" target="pdf">📄 Page 19</a>
+<strong>Check:</strong> Delivery Pile Motor <strong>M8 (0.75kW)</strong>, NFB-7 (10AT), Contactors <strong>DM1/DU1 (UP), DM2/DD1 (DOWN)</strong>, Brake (ZBP-10 - GF 1A), LS-U, LS-D & Detector (SE-DP).
+<div class="meter">🔴 Red: <strong>DM1 / DM2 Coil</strong> & Brake ZBP-10 | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V / DC 24V</strong>.</div>
+<div class="retro"><strong>🔧 Retrofit:</strong> <strong>Omron E3Z Photoelectric Height Sensor + H3CR Timer + 1HP Mini VFD</strong> Retrofit செய்யலாம்.</div>
+</div></div></details>
+
+<details class="menu" id="c_power" open>
+<summary>10. Control Power, Safety (MX0–MX13), Water, Ink & Register Motors</summary>
+<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=2" target="pdf">📄 Page 2</a>
+<strong>Check:</strong> NFB 1, NFB 2 (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>), TR NO.11 (Page 2), Safety MX0–MX3, MX11 (<a href="L437SIII_Diagram.pdf#page=3" target="pdf">Page 3</a>), Water Pumps (<a href="L437SIII_Diagram.pdf#page=13" target="pdf">Page 13</a>, <a href="L437SIII_Diagram.pdf#page=24" target="pdf">24</a>), Ink (<a href="L437SIII_Diagram.pdf#page=7" target="pdf">Page 7</a>) & Register (<a href="L437SIII_Diagram.pdf#page=10" target="pdf">Page 10</a>, <a href="L437SIII_Diagram.pdf#page=11" target="pdf">11</a>).
+</div></div></details>
+</div>
+<div class="right" id="pdf_box" style="width:46%;height:calc(100vh - 42px);position:sticky;top:42px;background:#334155;">
+<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Komori L-437SIII Schematic Diagram (Page 6)</div>
+<embed src="L437SIII_Diagram.pdf#page=6&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 78px);border:none;display:block;">
+</div>
+</div>
+<script>
+function loadPdf(url) {
+    if (window.innerWidth < 768) {
+        window.open(url, '_blank');
+        return;
+    }
+    var box = document.getElementById('pdf_box');
+    box.innerHTML = 
+        '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: ' + url + '</div>' +
+        '<embed src="' + url + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 78px);border:none;display:block;">';
+}
+
+document.querySelectorAll('a[target="pdf"]').forEach(function(link) {
+    link.onclick = function(e) {
+        e.preventDefault();
+        loadPdf(this.getAttribute('href'));
+    };
+});
+
+document.querySelectorAll('.q-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var targetId = this.getAttribute('href').replace('#', '');
+        document.querySelectorAll('details.menu').forEach(function(d) {
+            if (targetId === 'all') { d.open = false; }
+            else { d.open = (d.id === targetId); }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
+
