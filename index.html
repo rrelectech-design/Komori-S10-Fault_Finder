@@ -2,6 +2,20 @@
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+@media (max-width: 768px) {
+    body { height: auto !important; display: block !important; }
+    .top { flex-direction: column; text-align: center; padding: 10px; position: relative !important; }
+    .top h1 { font-size: 15px !important; }
+    .wrap { display: block !important; overflow: visible !important; }
+    .left { width: 100% !important; border-right: none !important; padding: 10px !important; }
+    .right { display: none !important; }
+    .q-grid { grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+    .q-btn { font-size: 12px !important; padding: 9px 6px !important; }
+}
+</style>
+
 <title>Komori L-437SIII Complete Fault Finder + Retrofit + PDF</title>
 <style>
 *{box-sizing:border-box}
@@ -162,8 +176,12 @@ iframe{width:100%;flex:1;border:none}
 </div>
 <script>
 function loadPdf(url) {
-    if (window.innerWidth < 768) {
-        window.open(url, '_blank');
+    if (window.innerWidth <= 768) {
+        var parts = url.split('#page=');
+        var pageNum = parts[1] ? parts[1].split('&')[0] : '1';
+        var fullPdfUrl = 'https://github.io';
+        var viewerUrl = 'https://google.com' + encodeURIComponent(fullPdfUrl) + '#page=' + pageNum;
+        window.open(viewerUrl, '_blank');
         return;
     }
     var box = document.getElementById('pdf_box');
