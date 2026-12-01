@@ -179,15 +179,55 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     <div style="background:#0f172a;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;">
         <span id="mob_pdf_title" style="font-weight:bold;font-size:14px;">📑 Schematic Diagram</span>
         <button onclick="closeMobPdf()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:14px;">✖ Close</button>
+   <div id="mob_pdf_modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#1e293b;z-index:9999;flex-direction:column;">
+    <div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="mob_pdf_title" style="font-weight:bold;font-size:14px;">📑 Page 1</span>
+        <div>
+            <button onclick="zoomPdf(0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:15px;">+</button>
+            <button onclick="zoomPdf(-0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:15px;margin:0 6px;">-</button>
+            <button onclick="closeMobPdf()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:14px;">✖ Close</button>
+        </div>
     </div>
-    <iframe id="mob_pdf_frame" src="" style="width:100%;flex:1;border:none;background:#fff;"></iframe>
+    <div id="pdf_loading" style="color:#fff;text-align:center;padding:20px;font-weight:bold;">Loading Diagram...</div>
+    <div style="flex:1;overflow:auto;text-align:center;background:#334155;padding:10px;">
+        <canvas id="pdf_canvas" style="background:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.5);"></canvas>
+    </div>
 </div>
+
+<script src="https://cloudflare.com"></script>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+
+var pdfDoc = null, currentPage = 1, currentScale = 1.2;
+
+function renderMobilePage(num) {
+    document.getElementById('pdf_loading').style.display = 'block';
+    document.getElementById('mob_pdf_title').innerText = '📑 Page ' + num;
+    var url = 'L437SIII_Diagram.pdf';
+    var renderTask = function(pdf) {
+        pdf.getPage(num).then(function(page) {
+            var viewport = page.getViewport({scale: currentScale});
+            var canvas = document.getElementById('pdf_canvas');
+            var ctx = canvas.getContext('2d');
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
+                document.getElementById('pdf_loading').style.display = 'none';
+            });
+        });
+    };
+    if (pdfDoc) { renderTask(pdfDoc); }
+    else { pdfjsLib.getDocument(url).promise.then(function(pdf) { pdfDoc = pdf; renderTask(pdf); }); }
+}
+
+function zoomPdf(delta) {
+    currentScale = Math.max(0.6, Math.min(3.0, currentScale + delta));
+    renderMobilePage(currentPage);
+}
 
 function closeMobPdf() {
     document.getElementById('mob_pdf_modal').style.display = 'none';
-    document.getElementById('mob_pdf_frame').src = '';
 }
 
 document.addEventListener('click', function(e) {
@@ -196,13 +236,11 @@ document.addEventListener('click', function(e) {
         e.preventDefault();
         var href = link.getAttribute('href');
         var parts = href.split('#page=');
-        var pageNum = parts.length > 1 ? parts[1].split('&')[0] : '1';
+        currentPage = parts.length > 1 ? parseInt(parts[1]) : 1;
         if (window.innerWidth <= 850) {
-            var fullPdf = 'https://github.io';
-            var viewerUrl = 'https://google.com' + encodeURIComponent(fullPdf) + '#page=' + pageNum;
-            document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + pageNum;
-            document.getElementById('mob_pdf_frame').src = viewerUrl;
+            currentScale = 1.0;
             document.getElementById('mob_pdf_modal').style.display = 'flex';
+            renderMobilePage(currentPage);
         } else {
             var box = document.getElementById('pdf_box');
             box.innerHTML = 
