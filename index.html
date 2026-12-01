@@ -196,7 +196,7 @@ document.addEventListener('click', function(e) {
         e.preventDefault();
         var href = link.getAttribute('href');
         if (window.innerWidth <= 850) {
-            window.open(href, '_blank');
+            window.location.href = href;
         } else {
             var box = document.getElementById('pdf_box');
             box.innerHTML = 
@@ -216,5 +216,6 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
     });
 });
 </script>
+
 </body>
 </html>
