@@ -29,8 +29,8 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 .step{background:#eff6ff;border-left:5px solid #2563eb;padding:10px 12px;margin-bottom:8px;border-radius:5px;font-size:14px;line-height:1.5}
 .meter{background:#fffbeb;border-left:4px solid #d97706;padding:8px 10px;margin:8px 0;font-size:13px}
 .retro{background:#f0fdf4;border-left:4px solid #16a34a;padding:8px 10px;margin-top:8px;font-size:13px;color:#14532d}
-.btn-p{background:#0284c7;color:#fff;text-decoration:none;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold;float:right;margin-left:6px}
-
+.btn-p{background:#0284c7;color:#fff;border:none;cursor:pointer;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold;float:right;margin-left:6px}
+.pg-link{color:#0284c7;font-weight:bold;text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;font-size:inherit}
 @media (max-width: 850px) {
   .top { flex-direction: column; text-align: center; gap: 4px; }
   .top h1 { font-size: 16px; }
@@ -42,7 +42,7 @@ details.menu:target>summary{background:#dc2626;color:#fff}
   details.menu>summary { font-size: 16px; padding: 14px; }
   .step { font-size: 15px; }
   .meter, .retro { font-size: 14px; }
-  .btn-p { float: none; display: inline-block; margin: 0 0 8px 0; padding: 7px 12px; font-size: 13px; }
+  .btn-p { float: none; display: inline-block; margin: 0 0 8px 0; padding: 8px 14px; font-size: 13px; }
 }
 </style>
 </head>
@@ -79,76 +79,76 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <details class="menu" id="c_bell">
 <summary>1. Bell Not Working (எச்சரிக்கை மணி அடிக்கவில்லை)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Open Page 4</a><br>
-<strong>Check:</strong> Safety Relays MX0–MX3, MX11 (<a href="L437SIII_Diagram.pdf#page=2" target="pdf">Page 2</a>, <a href="L437SIII_Diagram.pdf#page=3" target="pdf">Page 3</a>) ஆன் ஆகி, READY அழுத்தும்போது <strong>MX4</strong> ஒட்டி <strong>MT1</strong> டைமர் வழியாக <strong>BEL</strong> அடிக்க வேண்டும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(4)">📄 Open Page 4</button><br>
+<strong>Check:</strong> Safety Relays MX0–MX3, MX11 (<button class="pg-link" onclick="openPage(2)">Page 2</button>, <button class="pg-link" onclick="openPage(3)">Page 3</button>) ஆன் ஆகி, READY அழுத்தும்போது <strong>MX4</strong> ஒட்டி <strong>MT1</strong> டைமர் வழியாக <strong>BEL</strong> அடிக்க வேண்டும்.
 <div class="meter">🔴 Red: <strong>Bell (BEL)</strong> Terminal | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong> (வந்தால் Bell Coil பழுது).</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>220V AC Industrial Electronic Piezo Buzzer</strong> பொருத்தலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="c_blower">
 <summary>2. Blower Not Working (MBM ப்ளோவர் ஓடவில்லை)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=1" target="pdf">📄 Open Page 1</a><br>
-<strong>Check:</strong> 1) <strong>MBM Overload Relay</strong> (Page 1) டிரிப் ஆகியுள்ளதா எனப் பார்த்து Reset செய்யவும். 2) <strong>MX4</strong> ஒட்டி <strong>MX13</strong> ஹோல்ட் ஆக Chucker Plate சுவிட்சுகள் (<strong>LS-C01–C08</strong> - <a href="L437SIII_Diagram.pdf#page=3" target="pdf">Page 3</a>) & Motor Guard (78 - <a href="L437SIII_Diagram.pdf#page=5" target="pdf">Page 5</a>) செக் செய்யவும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(1)">📄 Open Page 1</button><br>
+<strong>Check:</strong> 1) <strong>MBM Overload Relay</strong> (Page 1) டிரிப் ஆகியுள்ளதா எனப் பார்த்து Reset செய்யவும். 2) <strong>MX4</strong> ஒட்டி <strong>MX13</strong> ஹோல்ட் ஆக Chucker Plate சுவிட்சுகள் (<strong>LS-C01–C08</strong> - <button class="pg-link" onclick="openPage(3)">Page 3</button>) & Motor Guard (78 - <button class="pg-link" onclick="openPage(5)">Page 5</button>) செக் செய்யவும்.
 <div class="meter">🔴 Red: <strong>MX13 & MBM Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>Schneider LRD08 Thermal Overload Relay</strong> மாற்றலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="c_inch">
 <summary>3. Machine Inching Not Working (Inch வேலை செய்யவில்லை)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Open Page 4</a><br>
-<strong>Check:</strong> MX13 & MBM ஹோல்ட் ஆகி, Oil Pump (<strong>OM</strong> - <a href="L437SIII_Diagram.pdf#page=13" target="pdf">Page 13</a>) ஓட வேண்டும். INCH அழுத்தும்போது <strong>MX5, MX14, MFM/MRM</strong> ஒட்டி Main Brake (MB - <a href="L437SIII_Diagram.pdf#page=5" target="pdf">Page 5</a>) ரிலீஸ் ஆக வேண்டும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(4)">📄 Open Page 4</button><br>
+<strong>Check:</strong> MX13 & MBM ஹோல்ட் ஆகி, Oil Pump (<strong>OM</strong> - <button class="pg-link" onclick="openPage(13)">Page 13</button>) ஓட வேண்டும். INCH அழுத்தும்போது <strong>MX5, MX14, MFM/MRM</strong> ஒட்டி Main Brake (MB - <button class="pg-link" onclick="openPage(5)">Page 5</button>) ரிலீஸ் ஆக வேண்டும்.
 <div class="meter">🔴 Red: <strong>MFM Coil</strong> (AC 200V) & Brake <strong>PA (+)</strong> (DC 90V–110V) | ⚫ Black: <strong>(2) / NA (-)</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>90V–110V DC Bridge Brake Rectifier (ZLKS1-99-4)</strong> மாற்றலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="c_slower">
 <summary>4. Slower Not Working (மிக மெதுவான வேகம் பழுது)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=5" target="pdf">📄 Open Page 5</a><br>
-<strong>Check:</strong> SLOWER பட்டன் அழுத்தும்போது <strong>MX7</strong> ரிலே (<a href="L437SIII_Diagram.pdf#page=4" target="pdf">Page 4</a>), Field Regulator (<strong>76-5</strong> - Page 5) மற்றும் C-FL போர்டு (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>) செக் செய்யவும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(5)">📄 Open Page 5</button><br>
+<strong>Check:</strong> SLOWER பட்டன் அழுத்தும்போது <strong>MX7</strong> ரிலே (<button class="pg-link" onclick="openPage(4)">Page 4</button>), Field Regulator (<strong>76-5</strong> - Page 5) மற்றும் C-FL போர்டு (<button class="pg-link" onclick="openPage(1)">Page 1</button>) செக் செய்யவும்.
 <div class="meter">🔴 Red: <strong>MX7 Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
 </div></div></details>
 
 <details class="menu" id="c_run">
 <summary>5. Run / Slow / Fast Not Working (வேகம் கூடவில்லை)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=4" target="pdf">📄 Open Page 4</a><br>
-<strong>Check:</strong> RUN அழுத்தும்போது <strong>MX6</strong> ஹோல்ட் ஆக வேண்டும். FAST அழுத்தும்போது <strong>MX8</strong> & Timers (<strong>MT2, MT3</strong>), Speed Pot (<strong>RH 1KΩ</strong>) மற்றும் C-FL Drive (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>) செக் செய்யவும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(4)">📄 Open Page 4</button><br>
+<strong>Check:</strong> RUN அழுத்தும்போது <strong>MX6</strong> ஹோல்ட் ஆக வேண்டும். FAST அழுத்தும்போது <strong>MX8</strong> & Timers (<strong>MT2, MT3</strong>), Speed Pot (<strong>RH 1KΩ</strong>) மற்றும் C-FL Drive (<button class="pg-link" onclick="openPage(1)">Page 1</button>) செக் செய்யவும்.
 <div class="meter">🔴 Red: <strong>MX6 & MX8 Coil</strong> | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>Parker / ABB DC Drive (DCS550)</strong> அல்லது <strong>3-Phase Motor + VFD</strong> Retrofit செய்யலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="imp_u1">
 <summary>6A. 1st Unit Impression Work Aagala (CX4 ➔ CX5)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=14" target="pdf">📄 Open Page 14</a><br>
-<strong>Check:</strong> முதலில் <strong>CX4</strong> ஆன் ஆகி, பின் 1st Unit-க்கான <strong>CX5</strong> ஆன் ஆக வேண்டும் (Page 14). <a href="L437SIII_Diagram.pdf#page=12" target="pdf">Page 12</a>-ல் <strong>CP-C1 (2A)</strong> & <strong>ER-C1</strong> ரெக்டிஃபையர் செக் செய்யவும்.
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(14)">📄 Open Page 14</button><br>
+<strong>Check:</strong> முதலில் <strong>CX4</strong> ஆன் ஆகி, பின் 1st Unit-க்கான <strong>CX5</strong> ஆன் ஆக வேண்டும் (Page 14). <button class="pg-link" onclick="openPage(12)">Page 12</button>-ல் <strong>CP-C1 (2A)</strong> & <strong>ER-C1</strong> ரெக்டிஃபையர் செக் செய்யவும்.
 <div class="meter">🔴 Red: <strong>CX4, CX5 Coil</strong> / Terminal <strong>66</strong> | ⚫ Black: <strong>(2) / 66A</strong> ➔ <strong>AC 200V / DC 24V–90V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>24V DC SMC/Festo Solenoid Valve + Bridge Rectifier (KBPC3510)</strong> மாற்றலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="imp_u2">
 <summary>6B. 2nd, 3rd & 4th Unit Impression & Sensors</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=12" target="pdf">📄 Open Page 12</a><br>
-<strong>Check:</strong> 2nd: <strong>CP-C2, ER-C2 (67/67A)</strong> | 3rd: <strong>CP-C3, ER-C3 (68/68A)</strong> | 4th: <strong>CP-C4, ER-C4 (69/69A)</strong>. Sensors: EYEKOM (<a href="L437SIII_Diagram.pdf#page=15" target="pdf">Page 15</a>) & KOMOTRON (<a href="L437SIII_Diagram.pdf#page=16" target="pdf">Page 16</a>).
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(12)">📄 Open Page 12</button><br>
+<strong>Check:</strong> 2nd: <strong>CP-C2, ER-C2 (67/67A)</strong> | 3rd: <strong>CP-C3, ER-C3 (68/68A)</strong> | 4th: <strong>CP-C4, ER-C4 (69/69A)</strong>. Sensors: EYEKOM (<button class="pg-link" onclick="openPage(15)">Page 15</button>) & KOMOTRON (<button class="pg-link" onclick="openPage(16)">Page 16</button>).
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>Keyence / Sick Fiber-Optic Double Sheet Sensors</strong> பொருத்தலாம்.</div>
 </div></div></details>
 <details class="menu" id="m_pile">
 <summary>7. Feeder Pile Motor Fault & Hoist (+ Retrofit)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=21" target="pdf">📄 Open Page 21</a><br>
-<strong>Check:</strong> Feeder Pile Motor (FM - 4P 0.4kW / 12P 0.1kW), Contactors <strong>FM1 (UP), FM2 (DOWN), FM3 (Auto-Rise)</strong>, Fuses (CF 10A, 5A), <a href="L437SIII_Diagram.pdf#page=22" target="pdf">Page 22</a> LS-FU1, LS-FD, LS-FF & Brake (MJB-140).
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(21)">📄 Open Page 21</button><br>
+<strong>Check:</strong> Feeder Pile Motor (FM - 4P 0.4kW / 12P 0.1kW), Contactors <strong>FM1 (UP), FM2 (DOWN), FM3 (Auto-Rise)</strong>, Fuses (CF 10A, 5A), <button class="pg-link" onclick="openPage(22)">Page 22</button> LS-FU1, LS-FD, LS-FF & Brake (MJB-140).
 <div class="meter">🔴 Red: Wire <strong>RC / FM1, FM2 Coil</strong> | ⚫ Black: <strong>SC</strong> ➔ <strong>AC 200V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>0.5HP 3-Phase Induction Motor + Mini VFD (Delta VFD-EL) + Omron Level Sensor</strong> பொருத்தலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="m_air">
 <summary>8. Air Motor Fault / Feeder Pump & Clutch (+ Retrofit)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=6" target="pdf">📄 Open Page 6</a><br>
-<strong>Check:</strong> Feeder Air Pump Motor (<strong>M4 - 3.7kW</strong>), Contactor <strong>FP</strong>, NFB-5 (30AT), Overload <strong>OL-X (12-18A)</strong>, Oil Level (LP) & Clutch <strong>STC 86</strong> (<a href="L437SIII_Diagram.pdf#page=22" target="pdf">Page 22</a>, GF 2A, DS-1K).
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(6)">📄 Open Page 6</button><br>
+<strong>Check:</strong> Feeder Air Pump Motor (<strong>M4 - 3.7kW</strong>), Contactor <strong>FP</strong>, NFB-5 (30AT), Overload <strong>OL-X (12-18A)</strong>, Oil Level (LP) & Clutch <strong>STC 86</strong> (<button class="pg-link" onclick="openPage(22)">Page 22</button>, GF 2A, DS-1K).
 <div class="meter">🔴 Red: Clutch <strong>STC 86 (+)</strong> | ⚫ Black: <strong>(-)</strong> ➔ <strong>DC 24V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>24V DC SMPS (5A MeanWell) + Schneider EOCR-SS Protection Relay</strong> பொருத்தலாம்.</div>
 </div></div></details>
 
 <details class="menu" id="m_del">
 <summary>9A. Delivery Motor Fault (Air Pumps & Vacuum MDQ)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=20" target="pdf">📄 Open Page 20</a><br>
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(20)">📄 Open Page 20</button><br>
 <strong>Check:</strong> NFB-8 (60AT), Air Pumps <strong>M71 (2.3kW), M73 (2.3kW), M9 (DP1–DP3)</strong>, Overloads (OL-71/73/9) & Vacuum Wheel DC Motor (<strong>MDQ - DC 200W</strong>, TR-DQ, APR-VA).
 <div class="meter">🔴 Red: NFB-8 / MDQ (+) | ⚫ Black: (-) ➔ <strong>AC 200V / DC 90V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>200W Universal DC Speed Drive (KBIC-120) + Schneider Contactors</strong> மாற்றலாம்.</div>
@@ -156,7 +156,7 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <details class="menu" id="m_del_pile">
 <summary>9B. Delivery Pile Motor Fault (மோட்டார் M8 + Retrofit)</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=19" target="pdf">📄 Open Page 19</a><br>
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(19)">📄 Open Page 19</button><br>
 <strong>Check:</strong> Delivery Pile Motor <strong>M8 (0.75kW)</strong>, NFB-7 (10AT), Contactors <strong>DM1/DU1 (UP), DM2/DD1 (DOWN)</strong>, Brake (ZBP-10 - GF 1A), LS-U, LS-D & Detector (SE-DP).
 <div class="meter">🔴 Red: <strong>DM1 / DM2 Coil</strong> & Brake ZBP-10 | ⚫ Black: Wire <strong>(2)</strong> ➔ <strong>AC 200V / DC 24V</strong>.</div>
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>Omron E3Z Photoelectric Height Sensor + H3CR Timer + 1HP Mini VFD</strong> Retrofit செய்யலாம்.</div>
@@ -164,22 +164,18 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <details class="menu" id="c_power">
 <summary>10. Control Power, Safety, Water, Ink & Register Motors</summary>
-<div class="body"><div class="step"><a class="btn-p" href="L437SIII_Diagram.pdf#page=2" target="pdf">📄 Open Page 2</a><br>
-<strong>Check:</strong> NFB 1, NFB 2 (<a href="L437SIII_Diagram.pdf#page=1" target="pdf">Page 1</a>), TR NO.11 (Page 2), Safety MX0–MX3, MX11 (<a href="L437SIII_Diagram.pdf#page=3" target="pdf">Page 3</a>), Water Pumps (<a href="L437SIII_Diagram.pdf#page=13" target="pdf">Page 13</a>, <a href="L437SIII_Diagram.pdf#page=24" target="pdf">Page 24</a>), Ink (<a href="L437SIII_Diagram.pdf#page=7" target="pdf">Page 7</a>) & Register (<a href="L437SIII_Diagram.pdf#page=10" target="pdf">Page 10</a>, <a href="L437SIII_Diagram.pdf#page=11" target="pdf">Page 11</a>).
+<div class="body"><div class="step"><button class="btn-p" onclick="openPage(2)">📄 Open Page 2</button><br>
+<strong>Check:</strong> NFB 1, NFB 2 (<button class="pg-link" onclick="openPage(1)">Page 1</button>), TR NO.11 (Page 2), Safety MX0–MX3, MX11 (<button class="pg-link" onclick="openPage(3)">Page 3</button>), Water Pumps (<button class="pg-link" onclick="openPage(13)">Page 13</button>, <button class="pg-link" onclick="openPage(24)">Page 24</button>), Ink (<button class="pg-link" onclick="openPage(7)">Page 7</button>) & Register (<button class="pg-link" onclick="openPage(10)">Page 10</button>, <button class="pg-link" onclick="openPage(11)">Page 11</button>).
 </div></div></details>
 
 </div>
-
 <div class="right" id="pdf_box">
 <div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Komori L-437SIII Schematic Diagram (Page 4)</div>
 <embed src="L437SIII_Diagram.pdf#page=4&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">
 </div>
 </div>
+
 <div id="mob_pdf_modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#1e293b;z-index:9999;flex-direction:column;">
-    <div style="background:#0f172a;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;">
-        <span id="mob_pdf_title" style="font-weight:bold;font-size:14px;">📑 Schematic Diagram</span>
-        <button onclick="closeMobPdf()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:14px;">✖ Close</button>
-   <div id="mob_pdf_modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#1e293b;z-index:9999;flex-direction:column;">
     <div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span id="mob_pdf_title" style="font-weight:bold;font-size:14px;">📑 Page 1</span>
         <div>
@@ -196,15 +192,26 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <script src="https://cloudflare.com"></script>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+var pdfDoc = null, currentPage = 1, currentScale = 1.0;
 
-var pdfDoc = null, currentPage = 1, currentScale = 1.2;
+function openPage(num) {
+    currentPage = num;
+    if (window.innerWidth <= 850) {
+        currentScale = 0.9;
+        document.getElementById('mob_pdf_modal').style.display = 'flex';
+        renderMobilePage(currentPage);
+    } else {
+        var box = document.getElementById('pdf_box');
+        box.innerHTML = 
+            '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + num + '</div>' +
+            '<embed src="L437SIII_Diagram.pdf#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+    }
+}
 
 function renderMobilePage(num) {
     document.getElementById('pdf_loading').style.display = 'block';
     document.getElementById('mob_pdf_title').innerText = '📑 Page ' + num;
-    var url = 'L437SIII_Diagram.pdf';
     var renderTask = function(pdf) {
         pdf.getPage(num).then(function(page) {
             var viewport = page.getViewport({scale: currentScale});
@@ -218,37 +225,17 @@ function renderMobilePage(num) {
         });
     };
     if (pdfDoc) { renderTask(pdfDoc); }
-    else { pdfjsLib.getDocument(url).promise.then(function(pdf) { pdfDoc = pdf; renderTask(pdf); }); }
+    else { pdfjsLib.getDocument('L437SIII_Diagram.pdf').promise.then(function(pdf) { pdfDoc = pdf; renderTask(pdf); }); }
 }
 
 function zoomPdf(delta) {
-    currentScale = Math.max(0.6, Math.min(3.0, currentScale + delta));
+    currentScale = Math.max(0.5, Math.min(3.0, currentScale + delta));
     renderMobilePage(currentPage);
 }
 
 function closeMobPdf() {
     document.getElementById('mob_pdf_modal').style.display = 'none';
 }
-
-document.addEventListener('click', function(e) {
-    var link = e.target.closest('a[href*="L437SIII_Diagram.pdf"]');
-    if (link) {
-        e.preventDefault();
-        var href = link.getAttribute('href');
-        var parts = href.split('#page=');
-        currentPage = parts.length > 1 ? parseInt(parts[1]) : 1;
-        if (window.innerWidth <= 850) {
-            currentScale = 1.0;
-            document.getElementById('mob_pdf_modal').style.display = 'flex';
-            renderMobilePage(currentPage);
-        } else {
-            var box = document.getElementById('pdf_box');
-            box.innerHTML = 
-                '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: ' + href + '</div>' +
-                '<embed src="' + href + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
-        }
-    }
-});
 
 document.querySelectorAll('.q-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -262,4 +249,3 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
 </script>
 </body>
 </html>
-
