@@ -182,7 +182,6 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     </div>
     <iframe id="mob_pdf_frame" src="" style="width:100%;flex:1;border:none;background:#fff;"></iframe>
 </div>
-
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 
@@ -200,7 +199,7 @@ document.addEventListener('click', function(e) {
         var pageNum = parts.length > 1 ? parts[1].split('&')[0] : '1';
         if (window.innerWidth <= 850) {
             var fullPdf = 'https://github.io';
-            var viewerUrl = 'https://github.io' + encodeURIComponent(fullPdf) + '#page=' + pageNum;
+            var viewerUrl = 'https://google.com' + encodeURIComponent(fullPdf) + '#page=' + pageNum;
             document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + pageNum;
             document.getElementById('mob_pdf_frame').src = viewerUrl;
             document.getElementById('mob_pdf_modal').style.display = 'flex';
