@@ -189,19 +189,22 @@ details.menu:target>summary{background:#dc2626;color:#fff}
         <canvas id="pdf_canvas" style="background:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.5);"></canvas>
     </div>
 </div>
-
 <script>
-function openPage(num) {
-    var pdfUrl = 'https://github.io' + num;
-    if (window.innerWidth <= 850) {
-        window.open(pdfUrl, '_system');
-    } else {
-        var box = document.getElementById('pdf_box');
-        box.innerHTML = 
-            '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + num + '</div>' +
-            '<embed src="' + pdfUrl + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+document.addEventListener('click', function(e) {
+    var link = e.target.closest('a[href*="L437SIII_Diagram.pdf"]');
+    if (link) {
+        e.preventDefault();
+        var href = link.getAttribute('href');
+        if (window.innerWidth <= 850) {
+            window.open(href, '_blank');
+        } else {
+            var box = document.getElementById('pdf_box');
+            box.innerHTML = 
+                '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: ' + href + '</div>' +
+                '<embed src="' + href + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+        }
     }
-}
+});
 
 document.querySelectorAll('.q-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
