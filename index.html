@@ -190,51 +190,17 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     </div>
 </div>
 
-<script src="https://cloudflare.com"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
-var pdfDoc = null, currentPage = 1, currentScale = 1.0;
-
 function openPage(num) {
-    currentPage = num;
+    var pdfUrl = 'https://github.io' + num;
     if (window.innerWidth <= 850) {
-        currentScale = 0.9;
-        document.getElementById('mob_pdf_modal').style.display = 'flex';
-        renderMobilePage(currentPage);
+        window.open(pdfUrl, '_system');
     } else {
         var box = document.getElementById('pdf_box');
         box.innerHTML = 
             '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + num + '</div>' +
-            '<embed src="L437SIII_Diagram.pdf#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+            '<embed src="' + pdfUrl + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
     }
-}
-
-function renderMobilePage(num) {
-    document.getElementById('pdf_loading').style.display = 'block';
-    document.getElementById('mob_pdf_title').innerText = '📑 Page ' + num;
-    var renderTask = function(pdf) {
-        pdf.getPage(num).then(function(page) {
-            var viewport = page.getViewport({scale: currentScale});
-            var canvas = document.getElementById('pdf_canvas');
-            var ctx = canvas.getContext('2d');
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-            page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
-                document.getElementById('pdf_loading').style.display = 'none';
-            });
-        });
-    };
-    if (pdfDoc) { renderTask(pdfDoc); }
-    else { pdfjsLib.getDocument('L437SIII_Diagram.pdf').promise.then(function(pdf) { pdfDoc = pdf; renderTask(pdf); }); }
-}
-
-function zoomPdf(delta) {
-    currentScale = Math.max(0.5, Math.min(3.0, currentScale + delta));
-    renderMobilePage(currentPage);
-}
-
-function closeMobPdf() {
-    document.getElementById('mob_pdf_modal').style.display = 'none';
 }
 
 document.querySelectorAll('.q-btn').forEach(function(btn) {
