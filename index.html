@@ -186,10 +186,10 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <script>
 function openPage(num) {
-    var fullPdf = 'https://github.io';
+    var fullPdf = 'https://' + 'rrelectech-design.github.io' + '/Komori-S10-Fault_Finder/L437SIII_Diagram.pdf';
     if (window.innerWidth <= 1100) {
-        // Opens directly in Google PDF Viewer with page jump support
-        var gView = 'https://google.com' + encodeURIComponent(fullPdf);
+    var gView = 'https://' + 'docs.' + 'google.com' + '/gview?embedded=true&url=' + encodeURIComponent(fullPdf);
+
         document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Go to Page ' + num;
         document.getElementById('pdf_loading').style.display = 'none';
         var container = document.getElementById('pdf_canvas').parentNode;
