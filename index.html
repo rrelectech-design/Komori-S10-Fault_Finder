@@ -186,6 +186,7 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <script src="https://cloudflare.com"></script>
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 var pdfDoc = null, currentPage = 1, currentScale = 1.0;
 
 function openPage(num) {
@@ -207,7 +208,7 @@ function renderMobilePage(num) {
     loader.style.display = 'block';
     loader.innerText = 'Loading Page ' + num + '...';
     document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
-    var url = 'https://github.io';
+    var url = 'L437SIII_Diagram.pdf';
     
     var draw = function(pdf) {
         pdf.getPage(num).then(function(page) {
@@ -224,7 +225,7 @@ function renderMobilePage(num) {
     
     if (pdfDoc) { draw(pdfDoc); }
     else { 
-        pdfjsLib.getDocument({url: url, disableWorker: true}).promise.then(function(pdf) { 
+        pdfjsLib.getDocument(url).promise.then(function(pdf) { 
             pdfDoc = pdf; 
             draw(pdf); 
         }).catch(function(err) {
