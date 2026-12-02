@@ -162,12 +162,6 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 <div class="retro"><strong>🔧 Retrofit:</strong> <strong>Omron E3Z Photoelectric Height Sensor + H3CR Timer + 1HP Mini VFD</strong> Retrofit செய்யலாம்.</div>
 </div></div></details>
 
-<details class="menu" id="c_power">
-<summary>10. Control Power, Safety, Water, Ink & Register Motors</summary>
-<div class="body"><div class="step"><button class="btn-p" onclick="openPage(2)">📄 Open Page 2</button><br>
-<strong>Check:</strong> NFB 1, NFB 2 (<button class="pg-link" onclick="openPage(1)">Page 1</button>), TR NO.11 (Page 2), Safety MX0–MX3, MX11 (<button class="pg-link" onclick="openPage(3)">Page 3</button>), Water Pumps (<button class="pg-link" onclick="openPage(13)">Page 13</button>, <button class="pg-link" onclick="openPage(24)">Page 24</button>), Ink (<button class="pg-link" onclick="openPage(7)">Page 7</button>) & Register (<button class="pg-link" onclick="openPage(10)">Page 10</button>, <button class="pg-link" onclick="openPage(11)">Page 11</button>).
-</div></div></details>
-
 </div>
 <div class="right" id="pdf_box">
 <div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Komori L-437SIII Schematic Diagram (Page 4)</div>
@@ -176,28 +170,42 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 </div>
 
 <div id="mob_pdf_modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#1e293b;z-index:9999;flex-direction:column;">
-    <div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span id="mob_pdf_title" style="font-weight:bold;font-size:14px;">📑 Page 1</span>
+    <div style="background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+        <span id="mob_pdf_title" style="font-weight:bold;font-size:15px;">📑 Page 1</span>
         <div>
-            <button onclick="zoomPdf(0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:15px;">+</button>
-            <button onclick="zoomPdf(-0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:15px;margin:0 6px;">-</button>
+            <button onclick="zoomPdf(0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:16px;">+</button>
+            <button onclick="zoomPdf(-0.3)" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:16px;margin:0 6px;">-</button>
             <button onclick="closeMobPdf()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:14px;">✖ Close</button>
         </div>
     </div>
-    <div id="pdf_loading" style="color:#fff;text-align:center;padding:20px;font-weight:bold;">Loading Diagram...</div>
-    <div style="flex:1;overflow:auto;text-align:center;background:#334155;padding:10px;">
+    <div id="pdf_loading" style="color:#fcd34d;text-align:center;padding:15px;font-weight:bold;">Loading Diagram Page...</div>
+    <div style="flex:1;overflow:auto;text-align:center;background:#334155;padding:8px;">
         <canvas id="pdf_canvas" style="background:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.5);"></canvas>
     </div>
 </div>
+
 <script src="https://cloudflare.com"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
-var pdfDoc = null, currentPage = 1, currentScale = 1.2;
+var pdfDoc = null, currentPage = 1, currentScale = 1.0;
+
+function openPage(num) {
+    currentPage = num;
+    if (window.innerWidth <= 1100) {
+        currentScale = 0.9;
+        document.getElementById('mob_pdf_modal').style.display = 'flex';
+        renderMobilePage(currentPage);
+    } else {
+        var box = document.getElementById('pdf_box');
+        box.innerHTML = 
+            '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + num + '</div>' +
+            '<embed src="L437SIII_Diagram.pdf#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+    }
+}
 
 function renderMobilePage(num) {
     document.getElementById('pdf_loading').style.display = 'block';
     document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
-    var url = 'https://github.io';
     var draw = function(pdf) {
         pdf.getPage(num).then(function(page) {
             var viewport = page.getViewport({scale: currentScale});
@@ -211,37 +219,17 @@ function renderMobilePage(num) {
         });
     };
     if (pdfDoc) { draw(pdfDoc); }
-    else { pdfjsLib.getDocument(url).promise.then(function(pdf) { pdfDoc = pdf; draw(pdf); }); }
+    else { pdfjsLib.getDocument('L437SIII_Diagram.pdf').promise.then(function(pdf) { pdfDoc = pdf; draw(pdf); }); }
 }
 
 function zoomPdf(delta) {
-    currentScale = Math.max(0.6, Math.min(3.5, currentScale + delta));
+    currentScale = Math.max(0.5, Math.min(3.5, currentScale + delta));
     renderMobilePage(currentPage);
 }
 
 function closeMobPdf() {
     document.getElementById('mob_pdf_modal').style.display = 'none';
 }
-
-document.querySelectorAll('.btn-p, .pg-link').forEach(function(btn) {
-    var pageNum = parseInt(btn.innerText.replace(/\D/g, ''));
-    if (pageNum) {
-        btn.onclick = function(e) {
-            e.preventDefault();
-            currentPage = pageNum;
-            if (window.innerWidth <= 850) {
-                currentScale = 1.1;
-                document.getElementById('mob_pdf_modal').style.display = 'flex';
-                renderMobilePage(currentPage);
-            } else {
-                var box = document.getElementById('pdf_box');
-                box.innerHTML = 
-                    '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + pageNum + '</div>' +
-                    '<embed src="https://github.io#page=' + pageNum + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
-            }
-        };
-    }
-});
 
 document.querySelectorAll('.q-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -252,7 +240,6 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
         });
     });
 });
-</script> 
-  
+</script>
 </body>
 </html>
