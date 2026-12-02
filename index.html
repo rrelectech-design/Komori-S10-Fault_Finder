@@ -205,7 +205,10 @@ function openPage(num) {
 
 function closeMobPdf() {
     document.getElementById('mob_pdf_modal').style.display = 'none';
+    var oldFrame = document.querySelector('#mob_pdf_modal iframe');
+    if (oldFrame) { oldFrame.parentNode.innerHTML = '<canvas id="pdf_canvas"></canvas>'; }
 }
+
 
 document.querySelectorAll('.q-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
