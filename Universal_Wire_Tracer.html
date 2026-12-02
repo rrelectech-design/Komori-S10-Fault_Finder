@@ -69,13 +69,14 @@ async function startScan(e) {
     statusDiv.innerText = '⏳ OCR & PDF Engine டவுன்லோட் ஆகிறது (5 வினாடிகள்)...';
 
     try {
-               if (!window.pdfjsLib) {
-            await loadLib('https://cd' + '://cloudflare.com');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cd' + '://cloudflare.com';
+                   if (!window.pdfjsLib) {
+            await loadLib('//://cloudflare.com');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = '//://cloudflare.com';
         }
         if (!window.Tesseract) {
-            await loadLib('https://cd' + 'n.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js');
+            await loadLib('//cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js');
         }
+
         var arrayBuffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
         
