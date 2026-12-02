@@ -4,10 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Universal OCR Wire & Contactor Tracer</title>
-<script>
-document.write('<scr'+'ipt src="https://cloudflare.com'+'/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/scr'+'ipt>');
-document.write('<scr'+'ipt src="https://jsdelivr.net'+'/npm/tesseract.js@4/dist/tesseract.min.js"><\/scr'+'ipt>');
-</script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
@@ -44,10 +40,18 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 <embed id="pdfEmbed" src="" type="application/pdf" style="width:100%;flex:1;border:none;">
 </div>
 </div>
-
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com' + '/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 var pdfUrl = '', scannedPages = [];
+
+function loadLib(url) {
+    return new Promise(function(resolve, reject) {
+        var s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error('Failed to load: ' + url)); };
+        document.head.appendChild(s);
+    });
+}
 
 function showPage(num) {
     document.getElementById('pdfPane').innerHTML = 
@@ -62,9 +66,17 @@ async function startScan(e) {
     showPage(1);
     scannedPages = [];
     var statusDiv = document.getElementById('status');
-    statusDiv.innerText = '⏳ OCR Engine தயாராகிறது (5 வினாடிகள்)...';
+    statusDiv.innerText = '⏳ OCR & PDF Engine டவுன்லோட் ஆகிறது (5 வினாடிகள்)...';
 
     try {
+        if (!window.pdfjsLib) {
+            await loadLib('https://cloudflare.com' + '/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com' + '/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        if (!window.Tesseract) {
+            await loadLib('https://jsdelivr.net' + '/npm/tesseract.js@4/dist/tesseract.min.js');
+        }
+
         var arrayBuffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
         
@@ -127,3 +139,4 @@ function searchWire() {
 </script>
 </body>
 </html>
+
