@@ -193,14 +193,11 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     </div>
 </div>
 <script>
-// Automatically convert all Open Page buttons into direct mobile-friendly links
 document.querySelectorAll('.btn-p, .pg-link').forEach(function(btn) {
-    var match = btn.getAttribute('onclick').match(/\d+/);
-    if (match) {
-        var pageNum = match[0];
+    var pageNum = btn.innerText.replace(/\D/g, '');
+    if (pageNum) {
         var pdfLink = 'https://github.io' + pageNum;
         
-        // Replace button with a real clickable <a> link for 100% mobile touch support
         var a = document.createElement('a');
         a.href = pdfLink;
         a.className = btn.className;
@@ -230,5 +227,6 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
     });
 });
 </script>
+
 </body>
 </html>
