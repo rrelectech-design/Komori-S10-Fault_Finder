@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal OCR Wire & Contactor Tracer</title>
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
+.top{background:#0f172a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.top h1{margin:0;font-size:17px}
+.upload-btn{background:#16a34a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer}
+.wrap{display:flex;min-height:calc(100vh - 54px)}
+.left{width:46%;padding:14px;background:#f8fafc;border-right:3px solid #cbd5e1;overflow-y:auto}
+.right{width:54%;background:#334155;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.search-box{width:100%;padding:12px;font-size:15px;border:2px solid #2563eb;border-radius:8px;margin-bottom:12px;font-weight:bold}
+.res-card{background:#fff;border-left:5px solid #2563eb;padding:12px;border-radius:6px;margin-bottom:10px;box-shadow:0 2px 4px rgba(0,0,0,0.08)}
+.wire-tag{display:inline-block;background:#fef3c7;border:1px solid #d97706;color:#92400e;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:bold;margin:3px}
+.btn-pg{background:#0284c7;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:12px;float:right}
+.prog{background:#dbeafe;border:1px solid #2563eb;padding:10px;border-radius:6px;margin-bottom:10px;font-size:13px;font-weight:bold;color:#1e3a8a}
+@media(max-width:850px){.wrap{display:block}.left,.right{width:100%}.right{height:65vh;position:relative}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🔍 Universal OCR Wire & Contactor Tracer</h1>
+<label class="upload-btn">📂 Upload Diagram (PDF) <input type="file" accept="application/pdf" style="display:none" onchange="startScan(event)"></label>
+</div>
+
+<div class="wrap">
+<div class="left">
+<div id="status" class="prog">1. மேலே உள்ள "Upload Diagram (PDF)" பட்டனை அழுத்தி உங்கள் PDF டயகிராமைத் தேர்ந்தெடுக்கவும்.</div>
+<input type="text" id="q" class="search-box" onkeyup="searchWire()" placeholder="🔎 Contactor / Relay / Wire டைப் செய்யவும் (எ.கா: MX0, CX1, 66)...">
+<div id="results"></div>
+</div>
+
+<div class="right" id="pdfPane">
+<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Schematic Viewer</div>
+<embed id="pdfEmbed" src="" type="application/pdf" style="width:100%;flex:1;border:none;">
+</div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+var pdfUrl = '', scannedPages = [];
+
+function showPage(num) {
+    document.getElementById('pdfPane').innerHTML = 
+        '<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Viewing Page ' + num + '</div>' +
+        '<embed src="' + pdfUrl + '#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;flex:1;border:none;">';
+}
+
+async function startScan(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    pdfUrl = URL.createObjectURL(file);
+    showPage(1);
+    scannedPages = [];
+    var statusDiv = document.getElementById('status');
+    statusDiv.innerText = '⏳ OCR Engine தயாராகிறது (5 வினாடிகள்)...';
+
+    try {
+        var arrayBuffer = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        
+        var worker = await Tesseract.createWorker();
+        await worker.loadLanguage('eng');
+        await worker.initialize('eng');
+
+        for (var i = 1; i <= pdf.numPages; i++) {
+            statusDiv.innerText = '⏳ ஸ்கேன் நடைபெறுகிறது: பக்கம் ' + i + ' / ' + pdf.numPages + '...';
+            var page = await pdf.getPage(i);
+            var txtContent = await page.getTextContent();
+            var pageText = txtContent.items.map(it => it.str).join(' ');
+
+            if (pageText.trim().length < 20) {
+                var viewport = page.getViewport({scale: 1.8});
+                var canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+                var ret = await worker.recognize(canvas);
+                pageText = ret.data.text;
+            }
+            scannedPages.push({page: i, text: pageText});
+            if (document.getElementById('q').value.trim().length >= 2) searchWire();
+        }
+        await worker.terminate();
+        statusDiv.innerText = '✅ அனைத்து ' + pdf.numPages + ' பக்கங்களும் ஸ்கேன் செய்யப்பட்டுவிட்டன! இப்போது MX0, MX1, CX1 எனத் தேடலாம்.';
+    } catch (err) {
+        statusDiv.innerText = '❌ Error: ' + err.message;
+    }
+}
+
+function searchWire() {
+    var term = document.getElementById('q').value.trim().toUpperCase();
+    var resDiv = document.getElementById('results');
+    if (term.length < 2) { resDiv.innerHTML = ''; return; }
+    var html = '';
+    scannedPages.forEach(function(p) {
+        var upper = p.text.toUpperCase();
+        if (upper.includes(term)) {
+            var tokens = upper.split(/[\s,;|()\[\]]+/).filter(t => t.length >= 1 && t.length <= 10);
+            var nearby = [];
+            tokens.forEach(function(tk, idx) {
+                if (tk.includes(term)) {
+                    for (var j = Math.max(0, idx - 6); j <= Math.min(tokens.length - 1, idx + 6); j++) {
+                        if (j !== idx && nearby.indexOf(tokens[j]) === -1) nearby.push(tokens[j]);
+                    }
+                }
+            });
+            html += '<div class="res-card">' +
+                '<button class="btn-pg" onclick="showPage(' + p.page + ')">📄 Open Page ' + p.page + '</button>' +
+                '<strong>Page ' + p.page + '</strong> — <strong>' + term + '</strong> கண்டறியப்பட்டது!<br>' +
+                '<div style="margin-top:8px;font-size:12.5px;color:#334155"><strong>🔗 அருகிலுள்ள Wire / Relay குறியீடுகள்:</strong><br>' +
+                (nearby.length ? nearby.map(w => '<span class="wire-tag">' + w + '</span>').join('') : 'டயகிராமில் பார்க்கவும்') +
+                '</div></div>';
+        }
+    });
+    resDiv.innerHTML = html || '<p style="color:#dc2626;font-weight:bold">தேடுகிறது அல்லது இந்த பெயர் இன்னும் கிடைக்கவில்லை...</p>';
+}
+</script>
+</body>
+</html>
