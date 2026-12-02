@@ -31,19 +31,6 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 .retro{background:#f0fdf4;border-left:4px solid #16a34a;padding:8px 10px;margin-top:8px;font-size:13px;color:#14532d}
 .btn-p{background:#0284c7;color:#fff;border:none;cursor:pointer;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold;float:right;margin-left:6px}
 .pg-link{color:#0284c7;font-weight:bold;text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;font-size:inherit}
-@media (max-width: 850px) {
-  .top { flex-direction: column; text-align: center; gap: 4px; }
-  .top h1 { font-size: 16px; }
-  .wrap { display: block; }
-  .left { width: 100%; border-right: none; padding: 10px; }
-  .right { display: none; }
-  .q-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .q-btn { font-size: 13px; padding: 11px 6px; }
-  details.menu>summary { font-size: 16px; padding: 14px; }
-  .step { font-size: 15px; }
-  .meter, .retro { font-size: 14px; }
-  .btn-p { float: none; display: inline-block; margin: 0 0 8px 0; padding: 8px 14px; font-size: 13px; }
-}
 </style>@media (max-width: 850px) {
   
 }
@@ -196,8 +183,7 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 document.querySelectorAll('.btn-p, .pg-link').forEach(function(btn) {
     var pageNum = btn.innerText.replace(/\D/g, '');
     if (pageNum) {
-        var pdfLink = 'https://github.io' + pageNum;
-        
+        var pdfLink = 'https://github.io' + pageNum;    
         var a = document.createElement('a');
         a.href = pdfLink;
         a.className = btn.className;
