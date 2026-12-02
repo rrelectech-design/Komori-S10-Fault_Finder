@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Universal OCR Wire & Contactor Tracer</title>
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
@@ -25,12 +27,9 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 
 <div class="top">
 <h1>🔍 Universal OCR Wire & Contactor Tracer</h1>
-<div style="display:flex;gap:8px;flex-wrap:wrap;">
-<label class="upload-btn">📂 1. Upload PDF <input type="file" accept="application/pdf" style="display:none" onchange="startScan(event)"></label>
-<button onclick="saveIndex()" id="saveBtn" style="display:none;background:#2563eb;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;">💾 Save Scan</button>
-<label class="upload-btn" style="background:#d97706;">⚡ Load Saved Scan <input type="file" accept=".json" style="display:none" onchange="loadIndex(event)"></label>
+<label class="upload-btn">📂 Upload Diagram (PDF) <input type="file" accept="application/pdf" style="display:none" onchange="startScan(event)"></label>
 </div>
-</div>
+
 <div class="wrap">
 <div class="left">
 <div id="status" class="prog">1. மேலே உள்ள "Upload Diagram (PDF)" பட்டனை அழுத்தி உங்கள் PDF டயகிராமைத் தேர்ந்தெடுக்கவும்.</div>
@@ -43,44 +42,15 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 <embed id="pdfEmbed" src="" type="application/pdf" style="width:100%;flex:1;border:none;">
 </div>
 </div>
+
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 var pdfUrl = '', scannedPages = [];
 
-function loadLib(url) {
-    return new Promise(function(resolve, reject) {
-        var s = document.createElement('script');
-        s.src = url;
-        s.onload = resolve;
-        s.onerror = function() { reject(new Error('Failed to load: ' + url)); };
-        document.head.appendChild(s);
-    });
-}
-
 function showPage(num) {
-    if (!pdfUrl) { alert('முதலில் வலது பக்கம் பார்க்க PDF-ஐயும் Upload செய்யவும்!'); return; }
     document.getElementById('pdfPane').innerHTML = 
         '<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Viewing Page ' + num + '</div>' +
         '<embed src="' + pdfUrl + '#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;flex:1;border:none;">';
-}
-
-function saveIndex() {
-    var blob = new Blob([JSON.stringify(scannedPages)], {type: 'application/json'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Komori_Scan_Index.json';
-    a.click();
-}
-
-function loadIndex(e) {
-    var file = e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-        scannedPages = JSON.parse(ev.target.result);
-        document.getElementById('status').innerText = '⚡ சேமிக்கப்பட்ட ' + scannedPages.length + ' பக்கங்கள் 0 வினாடியில் லோடு ஆகிவிட்டன! இப்போது தேடலாம்.';
-        searchWire();
-    };
-    reader.readAsText(file);
 }
 
 async function startScan(e) {
@@ -88,36 +58,26 @@ async function startScan(e) {
     if (!file) return;
     pdfUrl = URL.createObjectURL(file);
     showPage(1);
-    if (scannedPages.length > 0) return;
-
+    scannedPages = [];
     var statusDiv = document.getElementById('status');
-    statusDiv.innerText = '⏳ OCR Engine தயாராகிறது...';
+    statusDiv.innerText = '⏳ OCR Engine தயாராகிறது (5 வினாடிகள்)...';
 
     try {
-        var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
-        var d2 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,52,47,100,105,115,116,47);
-        if (!window.pdfjsLib) {
-            await loadLib(d1 + 'pdf.min.js');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js';
-        }
-        if (!window.Tesseract) {
-            await loadLib(d2 + 'tesseract.min.js');
-        }
-
         var arrayBuffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        
         var worker = await Tesseract.createWorker();
         await worker.loadLanguage('eng');
         await worker.initialize('eng');
 
         for (var i = 1; i <= pdf.numPages; i++) {
-            statusDiv.innerText = '⏳ ஸ்கேன்: பக்கம் ' + i + ' / ' + pdf.numPages + ' (முடிந்ததும் "Save Scan" அழுத்தி சேமியுங்கள்)...';
+            statusDiv.innerText = '⏳ ஸ்கேன் நடைபெறுகிறது: பக்கம் ' + i + ' / ' + pdf.numPages + '...';
             var page = await pdf.getPage(i);
             var txtContent = await page.getTextContent();
             var pageText = txtContent.items.map(it => it.str).join(' ');
 
             if (pageText.trim().length < 20) {
-                var viewport = page.getViewport({scale: 2.2});
+                var viewport = page.getViewport({scale: 1.8});
                 var canvas = document.createElement('canvas');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
@@ -129,12 +89,12 @@ async function startScan(e) {
             if (document.getElementById('q').value.trim().length >= 2) searchWire();
         }
         await worker.terminate();
-        document.getElementById('saveBtn').style.display = 'inline-block';
-        statusDiv.innerText = '✅ அனைத்து ' + pdf.numPages + ' பக்கங்களும் ஸ்கேன் ஆகிவிட்டன! மேலே "💾 Save Scan" அழுத்தி சேமித்து வையுங்கள்.';
+        statusDiv.innerText = '✅ அனைத்து ' + pdf.numPages + ' பக்கங்களும் ஸ்கேன் செய்யப்பட்டுவிட்டன! இப்போது MX0, MX1, CX1 எனத் தேடலாம்.';
     } catch (err) {
         statusDiv.innerText = '❌ Error: ' + err.message;
     }
 }
+
 function searchWire() {
     var term = document.getElementById('q').value.trim().toUpperCase();
     var resDiv = document.getElementById('results');
@@ -165,4 +125,3 @@ function searchWire() {
 </script>
 </body>
 </html>
-
