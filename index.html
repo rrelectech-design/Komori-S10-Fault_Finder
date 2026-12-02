@@ -186,13 +186,12 @@ details.menu:target>summary{background:#dc2626;color:#fff}
 
 <script src="https://cloudflare.com"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 var pdfDoc = null, currentPage = 1, currentScale = 1.0;
 
 function openPage(num) {
     currentPage = num;
     if (window.innerWidth <= 1100) {
-        currentScale = 0.9;
+        currentScale = 0.8;
         document.getElementById('mob_pdf_modal').style.display = 'flex';
         renderMobilePage(currentPage);
     } else {
@@ -204,8 +203,12 @@ function openPage(num) {
 }
 
 function renderMobilePage(num) {
-    document.getElementById('pdf_loading').style.display = 'block';
+    var loader = document.getElementById('pdf_loading');
+    loader.style.display = 'block';
+    loader.innerText = 'Loading Page ' + num + '...';
     document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
+    var url = 'https://github.io';
+    
     var draw = function(pdf) {
         pdf.getPage(num).then(function(page) {
             var viewport = page.getViewport({scale: currentScale});
@@ -214,16 +217,24 @@ function renderMobilePage(num) {
             canvas.height = viewport.height;
             canvas.width = viewport.width;
             page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
-                document.getElementById('pdf_loading').style.display = 'none';
+                loader.style.display = 'none';
             });
         });
     };
+    
     if (pdfDoc) { draw(pdfDoc); }
-    else { pdfjsLib.getDocument('L437SIII_Diagram.pdf').promise.then(function(pdf) { pdfDoc = pdf; draw(pdf); }); }
+    else { 
+        pdfjsLib.getDocument({url: url, disableWorker: true}).promise.then(function(pdf) { 
+            pdfDoc = pdf; 
+            draw(pdf); 
+        }).catch(function(err) {
+            loader.innerText = 'Error: ' + err.message;
+        });
+    }
 }
 
 function zoomPdf(delta) {
-    currentScale = Math.max(0.5, Math.min(3.5, currentScale + delta));
+    currentScale = Math.max(0.4, Math.min(3.5, currentScale + delta));
     renderMobilePage(currentPage);
 }
 
