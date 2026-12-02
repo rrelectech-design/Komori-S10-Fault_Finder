@@ -69,15 +69,15 @@ async function startScan(e) {
     statusDiv.innerText = '⏳ OCR & PDF Engine டவுன்லோட் ஆகிறது (5 வினாடிகள்)...';
 
     try {
-               var d1 = ['htt','ps://','cdn','js.cloudf','://lare.com'].join('');
-        var d2 = ['htt','ps://','cdn.js','delivr.net/npm/tesseract.js@4/dist/'].join('');
+                 var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
+        var d2 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,52,47,100,105,115,116,47);
         if (!window.pdfjsLib) {
             await loadLib(d1 + 'pdf.min.js');
             pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js';
         }
         if (!window.Tesseract) {
             await loadLib(d2 + 'tesseract.min.js');
-        }       
+        }    
 
         var arrayBuffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
