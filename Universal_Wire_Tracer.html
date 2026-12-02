@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Universal OCR Wire & Contactor Tracer</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
+<script>
+document.write('<scr'+'ipt src="https://cloudflare.com'+'/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/scr'+'ipt>');
+document.write('<scr'+'ipt src="https://jsdelivr.net'+'/npm/tesseract.js@4/dist/tesseract.min.js"><\/scr'+'ipt>');
+</script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
@@ -44,7 +46,7 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 </div>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://' + '://cloudflare.com' + '/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com' + '/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 var pdfUrl = '', scannedPages = [];
 
 function showPage(num) {
