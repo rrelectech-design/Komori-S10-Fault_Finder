@@ -184,9 +184,9 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     </div>
 </div>
 
-<script src="https://cloudflare.com"></script>
+<script src="https://unpkg.com"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com';
 var pdfDoc = null, currentPage = 1, currentScale = 1.0;
 
 function openPage(num) {
@@ -206,11 +206,11 @@ function openPage(num) {
 function renderMobilePage(num) {
     var loader = document.getElementById('pdf_loading');
     loader.style.display = 'block';
-    loader.innerText = 'Loading Page ' + num + '...';
+    loader.innerText = 'Downloading Diagram (Please wait 5 sec)...';
     document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
-    var url = 'L437SIII_Diagram.pdf';
     
     var draw = function(pdf) {
+        loader.innerText = 'Drawing Page ' + num + '...';
         pdf.getPage(num).then(function(page) {
             var viewport = page.getViewport({scale: currentScale});
             var canvas = document.getElementById('pdf_canvas');
@@ -225,7 +225,18 @@ function renderMobilePage(num) {
     
     if (pdfDoc) { draw(pdfDoc); }
     else { 
-        pdfjsLib.getDocument(url).promise.then(function(pdf) { 
+        var loadingTask = pdfjsLib.getDocument({
+            url: 'L437SIII_Diagram.pdf',
+            disableRange: true,
+            disableStream: true
+        });
+        loadingTask.onProgress = function(p) {
+            if (p.total > 0) {
+                var pct = Math.round((p.loaded / p.total) * 100);
+                loader.innerText = 'Loading Diagram: ' + pct + '%';
+            }
+        };
+        loadingTask.promise.then(function(pdf) { 
             pdfDoc = pdf; 
             draw(pdf); 
         }).catch(function(err) {
@@ -255,3 +266,4 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
 </script>
 </body>
 </html>
+
