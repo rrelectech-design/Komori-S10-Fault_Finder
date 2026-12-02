@@ -184,70 +184,23 @@ details.menu:target>summary{background:#dc2626;color:#fff}
     </div>
 </div>
 
-<script src="https://unpkg.com"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com';
-var pdfDoc = null, currentPage = 1, currentScale = 1.0;
-
 function openPage(num) {
-    currentPage = num;
+    var fullPdf = 'https://github.io';
     if (window.innerWidth <= 1100) {
-        currentScale = 0.8;
+        // Opens directly in Google PDF Viewer with page jump support
+        var gView = 'https://google.com' + encodeURIComponent(fullPdf);
+        document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Go to Page ' + num;
+        document.getElementById('pdf_loading').style.display = 'none';
+        var container = document.getElementById('pdf_canvas').parentNode;
+        container.innerHTML = '<iframe src="' + gView + '" style="width:100%;height:100%;border:none;background:#fff;"></iframe>';
         document.getElementById('mob_pdf_modal').style.display = 'flex';
-        renderMobilePage(currentPage);
     } else {
         var box = document.getElementById('pdf_box');
         box.innerHTML = 
             '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + num + '</div>' +
             '<embed src="L437SIII_Diagram.pdf#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
     }
-}
-
-function renderMobilePage(num) {
-    var loader = document.getElementById('pdf_loading');
-    loader.style.display = 'block';
-    loader.innerText = 'Downloading Diagram (Please wait 5 sec)...';
-    document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
-    
-    var draw = function(pdf) {
-        loader.innerText = 'Drawing Page ' + num + '...';
-        pdf.getPage(num).then(function(page) {
-            var viewport = page.getViewport({scale: currentScale});
-            var canvas = document.getElementById('pdf_canvas');
-            var ctx = canvas.getContext('2d');
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-            page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
-                loader.style.display = 'none';
-            });
-        });
-    };
-    
-    if (pdfDoc) { draw(pdfDoc); }
-    else { 
-        var loadingTask = pdfjsLib.getDocument({
-            url: 'L437SIII_Diagram.pdf',
-            disableRange: true,
-            disableStream: true
-        });
-        loadingTask.onProgress = function(p) {
-            if (p.total > 0) {
-                var pct = Math.round((p.loaded / p.total) * 100);
-                loader.innerText = 'Loading Diagram: ' + pct + '%';
-            }
-        };
-        loadingTask.promise.then(function(pdf) { 
-            pdfDoc = pdf; 
-            draw(pdf); 
-        }).catch(function(err) {
-            loader.innerText = 'Error: ' + err.message;
-        });
-    }
-}
-
-function zoomPdf(delta) {
-    currentScale = Math.max(0.4, Math.min(3.5, currentScale + delta));
-    renderMobilePage(currentPage);
 }
 
 function closeMobPdf() {
