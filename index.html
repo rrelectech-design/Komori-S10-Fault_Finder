@@ -179,27 +179,57 @@ details.menu:target>summary{background:#dc2626;color:#fff}
         <canvas id="pdf_canvas" style="background:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.5);"></canvas>
     </div>
 </div>
+<script src="https://cloudflare.com"></script>
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+var pdfDoc = null, currentPage = 1, currentScale = 1.2;
+
+function renderMobilePage(num) {
+    document.getElementById('pdf_loading').style.display = 'block';
+    document.getElementById('mob_pdf_title').innerText = '📑 Diagram - Page ' + num;
+    var url = 'https://github.io';
+    var draw = function(pdf) {
+        pdf.getPage(num).then(function(page) {
+            var viewport = page.getViewport({scale: currentScale});
+            var canvas = document.getElementById('pdf_canvas');
+            var ctx = canvas.getContext('2d');
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
+                document.getElementById('pdf_loading').style.display = 'none';
+            });
+        });
+    };
+    if (pdfDoc) { draw(pdfDoc); }
+    else { pdfjsLib.getDocument(url).promise.then(function(pdf) { pdfDoc = pdf; draw(pdf); }); }
+}
+
+function zoomPdf(delta) {
+    currentScale = Math.max(0.6, Math.min(3.5, currentScale + delta));
+    renderMobilePage(currentPage);
+}
+
+function closeMobPdf() {
+    document.getElementById('mob_pdf_modal').style.display = 'none';
+}
+
 document.querySelectorAll('.btn-p, .pg-link').forEach(function(btn) {
-    var pageNum = btn.innerText.replace(/\D/g, '');
+    var pageNum = parseInt(btn.innerText.replace(/\D/g, ''));
     if (pageNum) {
-        var pdfLink = 'https://github.io' + pageNum;    
-        var a = document.createElement('a');
-        a.href = pdfLink;
-        a.className = btn.className;
-        a.innerHTML = btn.innerHTML;
-        a.style.textDecoration = 'none';
-        
-        if (window.innerWidth > 850) {
-            a.onclick = function(e) {
-                e.preventDefault();
+        btn.onclick = function(e) {
+            e.preventDefault();
+            currentPage = pageNum;
+            if (window.innerWidth <= 850) {
+                currentScale = 1.1;
+                document.getElementById('mob_pdf_modal').style.display = 'flex';
+                renderMobilePage(currentPage);
+            } else {
                 var box = document.getElementById('pdf_box');
                 box.innerHTML = 
                     '<div style="background:#1e293b;color:#fff;padding:8px 15px;font-size:13px;font-weight:bold">📑 Viewing: Page ' + pageNum + '</div>' +
-                    '<embed src="' + pdfLink + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
-            };
-        }
-        btn.parentNode.replaceChild(a, btn);
+                    '<embed src="https://github.io#page=' + pageNum + '&view=FitH" type="application/pdf" style="width:100%;height:calc(100vh - 80px);border:none;display:block;">';
+            }
+        };
     }
 });
 
@@ -212,7 +242,7 @@ document.querySelectorAll('.q-btn').forEach(function(btn) {
         });
     });
 });
-</script>
-
+</script> 
+  
 </body>
 </html>
