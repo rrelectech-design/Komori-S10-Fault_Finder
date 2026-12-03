@@ -4,14 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Universal OCR Wire & Contactor Tracer</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 .top{background:#0f172a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .top h1{margin:0;font-size:17px}
-.upload-btn{background:#16a34a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer}
+.upload-btn{background:#16a34a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;display:inline-block}
 .wrap{display:flex;min-height:calc(100vh - 54px)}
 .left{width:46%;padding:14px;background:#f8fafc;border-right:3px solid #cbd5e1;overflow-y:auto}
 .right{width:54%;background:#334155;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
@@ -27,12 +25,15 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 
 <div class="top">
 <h1>🔍 Universal OCR Wire & Contactor Tracer</h1>
-<label class="upload-btn">📂 Upload Diagram (PDF) <input type="file" accept="application/pdf" style="display:none" onchange="startScan(event)"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+<label class="upload-btn">📂 1. Upload PDF <input type="file" accept="application/pdf" style="display:none" onchange="startScan(event)"></label>
+<button onclick="saveIndex()" id="saveBtn" style="display:none;background:#2563eb;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;">💾 Save Scan</button>
+</div>
 </div>
 
 <div class="wrap">
 <div class="left">
-<div id="status" class="prog">1. மேலே உள்ள "Upload Diagram (PDF)" பட்டனை அழுத்தி உங்கள் PDF டயகிராமைத் தேர்ந்தெடுக்கவும்.</div>
+<div id="status" class="prog">1. மேலே உள்ள "1. Upload PDF" பட்டனை அழுத்தி உங்கள் PDF டயகிராமைத் தேர்ந்தெடுக்கவும்.</div>
 <input type="text" id="q" class="search-box" onkeyup="searchWire()" placeholder="🔎 Contactor / Relay / Wire டைப் செய்யவும் (எ.கா: MX0, CX1, 66)...">
 <div id="results"></div>
 </div>
@@ -44,13 +45,59 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 </div>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 var pdfUrl = '', scannedPages = [];
 
+try {
+    var saved = localStorage.getItem('komori_ocr_cache');
+    if (saved) {
+        scannedPages = JSON.parse(saved);
+        if (scannedPages.length > 0) {
+            document.getElementById('status').innerHTML = '⚡ ஏற்கனவே ஸ்கேன் செய்யப்பட்ட <strong>' + scannedPages.length + ' பக்கங்கள்</strong> தயாராக உள்ளன! <button onclick="clearCache()" style="background:#dc2626;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;margin-left:6px;">Re-Scan</button>';
+        }
+    }
+} catch(e) {}
+
+function clearCache() {
+    localStorage.removeItem('komori_ocr_cache');
+    scannedPages = [];
+    document.getElementById('status').innerText = '🗑️ பழைய ஸ்கேன் நீக்கப்பட்டது. இப்போது "1. Upload PDF" அழுத்திப் புதிதாக ஸ்கேன் செய்யவும்.';
+}
+
+function loadLib(url) {
+    return new Promise(function(resolve, reject) {
+        var s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error('Failed to load: ' + url)); };
+        document.head.appendChild(s);
+    });
+}
+
 function showPage(num) {
+    if (!pdfUrl) { alert('முதலில் வலது பக்கம் டயகிராம் பார்க்க "1. Upload PDF" அழுத்தவும்!'); return; }
     document.getElementById('pdfPane').innerHTML = 
         '<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Viewing Page ' + num + '</div>' +
         '<embed src="' + pdfUrl + '#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;flex:1;border:none;">';
+}
+
+function saveIndex() {
+    var blob = new Blob([JSON.stringify(scannedPages)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Komori_Scan_Index.json';
+    a.click();
+}
+
+function enhanceCanvas(canvas) {
+    var ctx = canvas.getContext('2d');
+    var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var d = imgData.data;
+    for (var i = 0; i < d.length; i += 4) {
+        var avg = (d[i] + d[i+1] + d[i+2]) / 3;
+        var val = avg < 165 ? 0 : 255;
+        d[i] = d[i+1] = d[i+2] = val;
+    }
+    ctx.putImageData(imgData, 0, 0);
 }
 
 async function startScan(e) {
@@ -58,52 +105,67 @@ async function startScan(e) {
     if (!file) return;
     pdfUrl = URL.createObjectURL(file);
     showPage(1);
-    scannedPages = [];
+    if (scannedPages.length > 0) { searchWire(); return; }
+
     var statusDiv = document.getElementById('status');
-    statusDiv.innerText = '⏳ OCR Engine தயாராகிறது (5 வினாடிகள்)...';
+    statusDiv.innerText = '⏳ High-Contrast OCR Engine தயாராகிறது...';
 
     try {
+        var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
+        var d2 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,52,47,100,105,115,116,47);
+        if (!window.pdfjsLib) {
+            await loadLib(d1 + 'pdf.min.js');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js';
+        }
+        if (!window.Tesseract) {
+            await loadLib(d2 + 'tesseract.min.js');
+        }
+
         var arrayBuffer = await file.arrayBuffer();
         var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-        
         var worker = await Tesseract.createWorker();
         await worker.loadLanguage('eng');
         await worker.initialize('eng');
 
+        var tempPages = [];
         for (var i = 1; i <= pdf.numPages; i++) {
-            statusDiv.innerText = '⏳ ஸ்கேன் நடைபெறுகிறது: பக்கம் ' + i + ' / ' + pdf.numPages + '...';
+            statusDiv.innerText = '⏳ High-Contrast ஸ்கேன்: பக்கம் ' + i + ' / ' + pdf.numPages + '...';
             var page = await pdf.getPage(i);
             var txtContent = await page.getTextContent();
             var pageText = txtContent.items.map(it => it.str).join(' ');
 
             if (pageText.trim().length < 20) {
-                var viewport = page.getViewport({scale: 1.8});
+                var viewport = page.getViewport({scale: 2.5});
                 var canvas = document.createElement('canvas');
                 canvas.width = viewport.width;
                 canvas.height = viewport.height;
                 await page.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+                enhanceCanvas(canvas);
                 var ret = await worker.recognize(canvas);
                 pageText = ret.data.text;
             }
-            scannedPages.push({page: i, text: pageText});
+            tempPages.push({page: i, text: pageText});
+            scannedPages = tempPages;
             if (document.getElementById('q').value.trim().length >= 2) searchWire();
         }
         await worker.terminate();
-        statusDiv.innerText = '✅ அனைத்து ' + pdf.numPages + ' பக்கங்களும் ஸ்கேன் செய்யப்பட்டுவிட்டன! இப்போது MX0, MX1, CX1 எனத் தேடலாம்.';
+        document.getElementById('saveBtn').style.display = 'inline-block';
+        try { localStorage.setItem('komori_ocr_cache', JSON.stringify(scannedPages)); } catch(e) {}
+        statusDiv.innerHTML = '✅ அனைத்து <strong>' + pdf.numPages + ' பக்கங்களும்</strong> துல்லியமாக ஸ்கேன் ஆகி சேமிக்கப்பட்டுவிட்டன! இப்போது MX0, MX1, CX1 எனத் தேடலாம்.';
     } catch (err) {
         statusDiv.innerText = '❌ Error: ' + err.message;
     }
 }
 
 function searchWire() {
-    var term = document.getElementById('q').value.trim().toUpperCase();
+    var term = document.getElementById('q').value.trim().toUpperCase().replace(/\s+/g, '');
     var resDiv = document.getElementById('results');
     if (term.length < 2) { resDiv.innerHTML = ''; return; }
     var html = '';
     scannedPages.forEach(function(p) {
-        var upper = p.text.toUpperCase();
-        if (upper.includes(term)) {
-            var tokens = upper.split(/[\s,;|()\[\]]+/).filter(t => t.length >= 1 && t.length <= 10);
+        var cleanText = p.text.toUpperCase().replace(/([A-Z]+)\s+(\d+)/g, '$1$2');
+        if (cleanText.includes(term)) {
+            var tokens = cleanText.split(/[\s,;|()\[\]]+/).filter(t => t.length >= 1 && t.length <= 12);
             var nearby = [];
             tokens.forEach(function(tk, idx) {
                 if (tk.includes(term)) {
@@ -120,7 +182,7 @@ function searchWire() {
                 '</div></div>';
         }
     });
-    resDiv.innerHTML = html || '<p style="color:#dc2626;font-weight:bold">தேடுகிறது அல்லது இந்த பெயர் இன்னும் கிடைக்கவில்லை...</p>';
+    resDiv.innerHTML = html || '<p style="color:#dc2626;font-weight:bold">இந்த குறியீடு இன்னும் கிடைக்கவில்லை (ஸ்கேன் முடியும் வரை காத்திருக்கவும்)...</p>';
 }
 </script>
 </body>
