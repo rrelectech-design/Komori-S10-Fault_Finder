@@ -153,3 +153,99 @@ function loadLib(url) {
 function showPage(num) {
     if (!pdfUrl) return;
     document.getElementById('pdfPane').innerHTML = 
+        '<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Viewing Page ' + num + '</div>' +
+        '<embed src="' + pdfUrl + '#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;flex:1;border:none;">';
+}
+
+async function loadPdfFile(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    pdfUrl = URL.createObjectURL(file);
+    showPage(1);
+    pagesData = [];
+    var statusDiv = document.getElementById('status');
+    statusDiv.innerText = '⏳ PDF டயகிராம் பகுப்பாய்வு செய்யப்படுகிறது...';
+
+    try {
+        var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
+        if (!window.pdfjsLib) {
+            await loadLib(d1 + 'pdf.min.js');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js';
+        }
+
+        var arrayBuffer = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        var textPages = 0;
+
+        for (var i = 1; i <= pdf.numPages; i++) {
+            var page = await pdf.getPage(i);
+            var txtContent = await page.getTextContent();
+            var pageText = txtContent.items.map(function(it) { return it.str; }).join(' ');
+            if (pageText.trim().length > 10) textPages++;
+            pagesData.push({page: i, text: pageText});
+            if (i % 25 === 0) statusDiv.innerText = '⚡ வாசிக்கப்படுகிறது: ' + i + ' / ' + pdf.numPages + ' பக்கங்கள்...';
+        }
+
+        if (textPages > 3) {
+            statusDiv.innerHTML = '✅ <strong>' + pdf.numPages + ' பக்கங்களும்</strong> தயார்! மேலே உள்ள <b>Complaint Filter</b> பட்டன்களை அழுத்தி பழுதுகளைப் பாருங்கள்.';
+        } else {
+            statusDiv.innerHTML = '⚠️ இது <strong>Scanned Image PDF</strong>! பக்கங்களைத் தானாகக் கண்டறிய முதலில் <b>PDF24 OCR</b> மூலம் Searchable PDF ஆக்கி அப்லோட் செய்யவும்.';
+        }
+        showAllFaults();
+    } catch (err) {
+        statusDiv.innerText = '❌ Error: ' + err.message;
+    }
+}
+
+function findMatchingPages(keywords) {
+    var matches = [];
+    pagesData.forEach(function(p) {
+        var upper = p.text.toUpperCase();
+        var found = keywords.filter(function(k) { return upper.includes(k); });
+        if (found.length > 0) {
+            var tokens = upper.split(/[\s,;|()\[\]]+/).filter(function(t) { return /^[A-Z0-9\-]{2,10}$/.test(t); });
+            var nearby = [];
+            tokens.forEach(function(tk, idx) {
+                if (found.some(function(f) { return tk.includes(f); })) {
+                    for (var j = Math.max(0, idx - 5); j <= Math.min(tokens.length - 1, idx + 5); j++) {
+                        if (nearby.indexOf(tokens[j]) === -1) nearby.push(tokens[j]);
+                    }
+                }
+            });
+            matches.push({page: p.page, found: found, nearby: nearby.slice(0, 12)});
+        }
+    });
+    return matches;
+}
+
+function renderFaultCard(f) {
+    var pageMatches = findMatchingPages(f.keywords);
+    var firstPage = pageMatches.length > 0 ? pageMatches[0].page : 1;
+    var pagesHtml = '';
+
+    if (pagesData.length === 0) {
+        pagesHtml = '<div style="font-size:12px;color:#64748b;">(PDF அப்லோட் செய்தவுடன் இந்தப் பழுதிற்கான டயகிராம் பக்க எண்கள் & Relays இங்கே தானாகத் தோன்றும்)</div>';
+    } else if (pageMatches.length > 0) {
+        pagesHtml = '<div style="font-size:12.5px;margin-top:6px;"><strong>📑 டயகிராமில் கண்டறியப்பட்ட பக்கங்கள் & Relays:</strong><br>' +
+            pageMatches.slice(0, 6).map(function(m) {
+                return '<div style="margin-top:4px;padding:5px;background:#f1f5f9;border-radius:4px;">' +
+                    '<button class="btn-pg" style="float:right" onclick="showPage(' + m.page + ')">Open Page ' + m.page + '</button>' +
+                    '<strong>Page ' + m.page + ':</strong> ' + m.found.join(', ') + '<br>' +
+                    m.nearby.map(function(w) { return '<span class="wire-tag" onclick="quickTrace(\'' + w + '\')">' + w + '</span>'; }).join('') +
+                    '</div>';
+            }).join('') + '</div>';
+    } else {
+        pagesHtml = '<div style="font-size:12px;color:#b45309;">⚠️ இந்த PDF-ல் நேரடி பெயர் கிடைக்கவில்லை; கீழே உள்ள தேடல் பெட்டியில் குறிப்பிட்ட Contactor பெயரைத் தேடவும்.</div>';
+    }
+
+    return '<div class="card">' +
+        '<div class="card-hdr"><span>' + f.title + '</span>' +
+        (pagesData.length > 0 ? '<button class="btn-pg" style="background:#0f172a" onclick="showPage(' + firstPage + ')">📄 Page ' + firstPage + '</button>' : '') +
+        '</div>' +
+        '<div class="card-body">' +
+        '<div class="step-box">' + f.check + '</div>' +
+        '<div class="meter-box">🔴 ' + f.meter + '</div>' +
+        pagesHtml +
+        '</div></div>';
+}
+
