@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Printing Machine Fault Finder & Wire Tracer</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
+.top{background:#0f172a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.top h1{margin:0;font-size:17px}
+.upload-btn{background:#16a34a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:bold;cursor:pointer;display:inline-block}
+.wrap{display:flex;min-height:calc(100vh - 54px)}
+.left{width:48%;padding:12px;background:#f8fafc;border-right:3px solid #cbd5e1;overflow-y:auto}
+.right{width:52%;background:#334155;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.filter-box{background:#fff;border:1px solid #cbd5e1;padding:10px;border-radius:8px;margin-bottom:12px}
+.filter-title{font-size:13px;font-weight:bold;color:#1e3a8a;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.q-btn{border:none;padding:8px 5px;border-radius:5px;color:#fff;font-weight:bold;font-size:11.5px;cursor:pointer;text-align:center}
+.bg-red{background:#dc2626}.bg-green{background:#0d9488}.bg-blue{background:#2563eb}.bg-dark{background:#1e293b}
+.search-box{width:100%;padding:10px 12px;font-size:14px;border:2px solid #2563eb;border-radius:6px;margin-bottom:10px;font-weight:bold}
+.card{background:#fff;border-radius:8px;margin-bottom:12px;box-shadow:0 2px 5px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #cbd5e1}
+.card-hdr{background:#1d4ed8;color:#fff;padding:10px 12px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.card-body{padding:12px}
+.step-box{background:#eff6ff;border-left:4px solid #2563eb;padding:8px 10px;margin-bottom:8px;font-size:13px;line-height:1.5}
+.meter-box{background:#fef2f2;border-left:4px solid #dc2626;padding:8px 10px;margin-bottom:8px;font-size:12.5px;color:#7f1d1d}
+.wire-tag{display:inline-block;background:#fef3c7;border:1px solid #d97706;color:#92400e;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:bold;margin:2px;cursor:pointer}
+.btn-pg{background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:12px}
+.prog{background:#dbeafe;border:1px solid #2563eb;padding:9px;border-radius:6px;margin-bottom:10px;font-size:12.5px;font-weight:bold;color:#1e3a8a}
+@media(max-width:850px){.wrap{display:block}.left,.right{width:100%}.right{height:65vh;position:relative}.q-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🛠️ Universal Printing Machine Fault Finder & Schematic Tracer</h1>
+<label class="upload-btn">📂 Upload Machine Diagram (PDF) <input type="file" accept="application/pdf" style="display:none" onchange="loadPdfFile(event)"></label>
+</div>
+
+<div class="wrap">
+<div class="left">
+<div id="status" class="prog">1. மேலே "Upload Machine Diagram (PDF)" அழுத்தி எந்த மெஷின் PDF-ஐயும் தேர்ந்தெடுக்கவும்.</div>
+
+<div class="filter-box">
+<div class="filter-title">
+<span>⚡ Quick Complaint Filter (கிளிக் செய்தால் பழுது & டயகிராம் பக்கம் திறக்கும்):</span>
+<button class="q-btn bg-dark" style="padding:4px 10px" onclick="showAllFaults()">All Faults</button>
+</div>
+<div class="q-grid">
+<button class="q-btn bg-red" onclick="filterFault('INCHING')">Inching Not Working</button>
+<button class="q-btn bg-red" onclick="filterFault('SLOWER')">Slower Not Working</button>
+<button class="q-btn bg-red" onclick="filterFault('RUN')">Slow / Run / Fast</button>
+<button class="q-btn bg-green" onclick="filterFault('FEEDER')">Feeder On</button>
+<button class="q-btn bg-green" onclick="filterFault('IMPRESSION')">Impression On</button>
+<button class="q-btn bg-blue" onclick="filterFault('AIR')">Air Motor / Pump</button>
+<button class="q-btn bg-blue" onclick="filterFault('DELIVERY')">Delivery Motor</button>
+<button class="q-btn bg-blue" onclick="filterFault('PILE')">Pile Motor (Feeder/Del)</button>
+<button class="q-btn bg-dark" onclick="filterFault('SAFETY')">Safety / Ready / E-Stop</button>
+</div>
+</div>
+
+<input type="text" id="q" class="search-box" onkeyup="customTrace()" placeholder="🔎 குறிப்பிட்ட Contactor / Relay / Wire எண் தேட (எ.கா: KM1, MX0, Q1, 24V)...">
+<div id="results"></div>
+</div>
+
+<div class="right" id="pdfPane">
+<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Live Schematic Diagram Viewer</div>
+<embed id="pdfEmbed" src="" type="application/pdf" style="width:100%;flex:1;border:none;">
+</div>
+</div>
+
+<script>
+var pdfUrl = '', pagesData = [];
+
+var FAULT_DB = [
+    {
+        id: 'INCHING',
+        title: '1. Inching Not Working (இன்ச்சிங் வேலை செய்யவில்லை)',
+        keywords: ['INCH', 'INCHING', 'JOG', 'MFM', 'MRM', 'MX5', 'MX14', 'FORWARD', 'REVERSE'],
+        check: 'Check: Safety / Guard Interlocks (Ready Circuit) ஆன் ஆகி, Inching Push Button (Forward/Reverse) அழுத்தும்போது Inching Relay / VFD Digital Input-க்கு சப்ளை செல்கிறதா எனப் பார்க்கவும்.',
+        meter: 'Red: Inching Relay Coil / VFD Jog Terminal | Black: Common (0V / Neutral) → Control Voltage (24V DC / 110V / 220V AC) வர வேண்டும்.'
+    },
+    {
+        id: 'SLOWER',
+        title: '2. Slower Not Working (ஸ்லோவர் / மெதுவாக ஓடவில்லை)',
+        keywords: ['SLOW', 'SLOWER', 'CRAWL', 'CREEP', 'LOW SPEED', 'SPEED', 'POT', 'VFD'],
+        check: 'Check: Slower Selector / Push Button காண்டாக்ட் மற்றும் Speed Potentiometer / VFD Low-Speed Reference சிக்னல் சரியாக உள்ளதா எனச் சரிபார்க்கவும்.',
+        meter: 'Red: Slower Relay / VFD Speed Input | Black: Common (0V) → Voltage / 0-10V Reference சிக்னல் வருகிறதா எனப் பார்க்கவும்.'
+    },
+    {
+        id: 'RUN',
+        title: '3. Slow / Run / Fast Not Working (மெஷின் ரன் / ஸ்பீடு ஏறவில்லை)',
+        keywords: ['RUN', 'FAST', 'MAIN MOTOR', 'DRIVE', 'INVERTER', 'M1', 'KM1', 'MX0', 'MX1', 'MX2', 'MX3', 'BRAKE'],
+        check: 'Check: Main Motor Contactor / Inverter Ready, Brake Release சர்க்யூட் மற்றும் Speed Up / Down ரிலேக்கள் ஆன் ஆகின்றனவா எனப் பார்க்கவும்.',
+        meter: 'Red: Main Drive Run Terminal & Brake Coil | Black: Common → Brake Release Voltage வந்தால் மட்டுமே மோட்டார் சுற்றும்.'
+    },
+    {
+        id: 'FEEDER',
+        title: '4. Feeder On Not Working (பீடர் ஆன் ஆகவில்லை)',
+        keywords: ['FEED', 'FEEDER', 'PAPER', 'DOUBLE SHEET', 'SUCTION', 'CLUTCH', 'SOLENOID', 'CY', 'YV'],
+        check: 'Check: Double Sheet Detector, Feeder Trip Switches, Paper Height Limit Switch மற்றும் Feeder Clutch Solenoid-க்கு சப்ளை செல்கிறதா எனப் பார்க்கவும்.',
+        meter: 'Red: Feeder Clutch / Solenoid Coil | Black: 0V / Common → Feeder On அழுத்தும்போது Coil Voltage வர வேண்டும்.'
+    },
+    {
+        id: 'IMPRESSION',
+        title: '5. Impression On Not Working (இம்ப்ரஷன் விழவில்லை)',
+        keywords: ['IMP', 'IMPRESSION', 'PRESSURE', 'CYLINDER', 'CX4', 'CX5', 'SENSOR', 'PROXIMITY', 'SOLENOID'],
+        check: 'Check: Paper Feed Sensor / Photo Eye, Cylinder Proximity Sensor மற்றும் Impression Solenoid Valve (YV) / Relay ஆன் ஆகிறதா எனப் பார்க்கவும்.',
+        meter: 'Red: Impression Solenoid Terminal | Black: 0V Common → ரன்னிங்கில் காகிதம் செல்லும்போது Solenoid-க்கு சப்ளை வர வேண்டும்.'
+    },
+    {
+        id: 'AIR',
+        title: '6. Air Motor / Vacuum Pump Not Working (ஏர் மோட்டார் ஓடவில்லை)',
+        keywords: ['AIR', 'PUMP', 'VACUUM', 'BLOWER', 'COMPRESSOR', 'M4', 'MBM', 'FP', 'OVERLOAD', 'OL'],
+        check: 'Check: Air Pump Motor MCB / Thermal Overload Relay (OL) ட்ரிப் ஆகியுள்ளதா எனப் பார்த்து, Contactor Coil-க்கு சப்ளை வருகிறதா எனச் சரிபார்க்கவும்.',
+        meter: 'Red: Air Motor Contactor (A1) & Outgoing (U,V,W) | Black: A2 / Phase-to-Phase → 3-Phase 415V சமமாக உள்ளதா எனப் பார்க்கவும்.'
+    },
+    {
+        id: 'DELIVERY',
+        title: '7. Delivery Motor Not Working (டெலிவரி மோட்டார் ஓடவில்லை)',
+        keywords: ['DELIVERY', 'DEL', 'CHAIN', 'M2', 'M3', 'CONVEYOR', 'JAM'],
+        check: 'Check: Delivery Guard Switch, Paper Jam Limit Switch மற்றும் Delivery Motor Contactor / Overload Relay ஆகியவற்றைச் சரிபார்க்கவும்.',
+        meter: 'Red: Delivery Contactor A1 & Motor Terminals | Black: A2 / Neutral → Coil சப்ளை மற்றும் 3-Phase வோல்டேஜ் சரிபார்க்கவும்.'
+    },
+    {
+        id: 'PILE',
+        title: '8. Pile Motor Not Working (பீடர் / டெலிவரி பைல் மோட்டார்)',
+        keywords: ['PILE', 'HOIST', 'UP', 'DOWN', 'TABLE', 'LIMIT', 'LS', 'M8', 'M9'],
+        check: 'Check: Pile Up / Down Limit Switches, Over-Travel Safety Switch மற்றும் Up/Down Interlock Contactors வேலை செய்கின்றனவா எனப் பார்க்கவும்.',
+        meter: 'Red: Pile Up / Down Contactor Coil | Black: Common → Limit Switch வழியாக Coil-க்கு வோல்டேஜ் வருகிறதா எனப் பார்க்கவும்.'
+    },
+    {
+        id: 'SAFETY',
+        title: '9. No Power / Safety / Ready Not Holding (சேஃப்டி & ரெடி சர்க்யூட்)',
+        keywords: ['SAFE', 'SAFETY', 'EMERGENCY', 'EMG', 'STOP', 'GUARD', 'READY', 'FUSE', 'TRANSFORMER', '24V'],
+        check: 'Check: அனைத்து Emergency Stop பட்டன்கள், Safety Covers / Guards, Control Transformer Fuses மற்றும் 24V DC Power Supply ஆகியவற்றைச் சரிபார்க்கவும்.',
+        meter: 'Red: Control Supply (+24V / 110V / 220V) | Black: 0V / Neutral → அனைத்து Safety Switches வழியாகவும் தொடர்ச்சி (Continuity) உள்ளதா எனப் பார்க்கவும்.'
+    }
+];
+
+function loadLib(url) {
+    return new Promise(function(resolve, reject) {
+        var s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error('Library load failed')); };
+        document.head.appendChild(s);
+    });
+}
+
+function showPage(num) {
+    if (!pdfUrl) return;
+    document.getElementById('pdfPane').innerHTML = 
