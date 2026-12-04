@@ -182,7 +182,13 @@ function searchWire() {
                 '</div></div>';
         }
     });
-    resDiv.innerHTML = html || '<p style="color:#dc2626;font-weight:bold">இந்த குறியீடு இன்னும் கிடைக்கவில்லை (ஸ்கேன் முடியும் வரை காத்திருக்கவும்)...</p>';
+      if (!html && pagesData.length > 0) {
+        html = '<p style="color:#dc2626;font-weight:bold">இந்த பெயர் கிடைக்கவில்லை. OCR படித்த மாதிரி எழுத்துக்கள் (Page 1 & 4):</p>' +
+               '<div style="background:#fff;padding:10px;font-size:12px;border:1px solid #cbd5e1;max-height:200px;overflow:auto;">' +
+               '<strong>Page 1:</strong> ' + (pagesData[0] ? pagesData[0].text.substring(0, 300) : '') + '<br><br>' +
+               '<strong>Page 4:</strong> ' + (pagesData[3] ? pagesData[3].text.substring(0, 300) : '') + '</div>';
+    }
+    resDiv.innerHTML = html;
 }
 </script>
 </body>
