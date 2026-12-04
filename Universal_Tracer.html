@@ -34,7 +34,9 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 
 <div class="top">
 <h1>🛠️ Universal Printing Machine Fault Finder & Schematic Tracer</h1>
-<label class="upload-btn">📂 Upload Machine Diagram (PDF) <input type="file" accept="application/pdf" style="display:none" onchange="loadPdfFile(event)"></label>
+<input type="file" id="pdfInput" accept=".pdf,application/pdf" style="display:none" onchange="loadPdfFile(event)">
+<button class="upload-btn" style="border:none" onclick="document.getElementById('pdfInput').click()">📂 Upload Machine Diagram (PDF)</button>
+
 </div>
 
 <div class="wrap">
