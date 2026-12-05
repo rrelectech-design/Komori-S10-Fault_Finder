@@ -75,149 +75,142 @@ body{font-family:Arial,sans-serif;background:#eef2f6;margin:0;color:#1e293b}
 var pdfUrl = '', pagesData = [];
 
 var FAULT_DB = [
-    {id:'INCHING', title:'1. Inching Not Working', keywords:['INCH','JOG','MFM','MRM','MX5','MX14'], check:'Check: Safety Interlocks, Inching Push Button & Inching Relay / VFD Jog Input.', meter:'Red: Inching Relay Coil / VFD Jog | Black: Common (0V) → Control Voltage வர வேண்டும்.'},
-    {id:'SLOWER', title:'2. Slower Not Working', keywords:['SLOW','CRAWL','CREEP','SPEED','POT','VFD'], check:'Check: Slower Selector / Push Button & Speed Potentiometer / VFD Low-Speed Reference.', meter:'Red: Slower Relay / VFD Speed Input | Black: 0V → Voltage / 0-10V Reference வர வேண்டும்.'},
-    {id:'RUN', title:'3. Slow / Run / Fast Not Working', keywords:['RUN','FAST','MOTOR','DRIVE','INVERTER','M1','KM1','MX0','MX1','MX2','MX3','BRAKE'], check:'Check: Main Motor Contactor / Drive Ready, Brake Release & Speed Relays.', meter:'Red: Main Drive Run & Brake Coil | Black: Common → Brake Release Voltage வர வேண்டும்.'},
-    {id:'FEEDER', title:'4. Feeder On Not Working', keywords:['FEED','PAPER','DOUBLE','SUCTION','CLUTCH','SOLENOID','CY','YV'], check:'Check: Double Sheet Detector, Feeder Trip Switches & Feeder Clutch Solenoid.', meter:'Red: Feeder Clutch / Solenoid Coil | Black: 0V → Coil Voltage வர வேண்டும்.'},
-    {id:'IMPRESSION', title:'5. Impression On Not Working', keywords:['IMP','PRESSURE','CYLINDER','CX4','CX5','SENSOR','PROXIMITY','SOLENOID'], check:'Check: Paper Feed Sensor, Cylinder Proximity Sensor & Impression Solenoid Valve.', meter:'Red: Impression Solenoid | Black: 0V → ரன்னிங்கில் Solenoid சப்ளை வர வேண்டும்.'},
-    {id:'AIR', title:'6. Air Motor / Vacuum Pump', keywords:['AIR','PUMP','VACUUM','BLOWER','COMPRESSOR','M4','MBM','FP','OL'], check:'Check: Air Pump Motor MCB / Thermal Overload (OL) & Contactor Coil.', meter:'Red: Air Contactor A1 & U,V,W | Black: A2 / Phase → 3-Phase 415V சரிபார்க்கவும்.'},
-    {id:'DELIVERY', title:'7. Delivery Motor Not Working', keywords:['DELIVERY','DEL','CHAIN','M2','M3','CONVEYOR','JAM'], check:'Check: Delivery Guard Switch, Paper Jam Limit Switch & Delivery Contactor.', meter:'Red: Delivery Contactor A1 & Motor | Black: A2 / Neutral → Coil & 3-Phase சரிபார்க்கவும்.'},
-    {id:'PILE', title:'8. Pile Motor (Feeder / Delivery)', keywords:['PILE','HOIST','UP','DOWN','TABLE','LIMIT','LS','M8','M9'], check:'Check: Pile Up/Down Limit Switches, Over-Travel Switch & Interlock Contactors.', meter:'Red: Pile Up/Down Contactor Coil | Black: Common → Limit Switch வழியாக சப்ளை வர வேண்டும்.'},
-    {id:'SAFETY', title:'9. Safety / Ready / E-Stop', keywords:['SAFE','EMERGENCY','EMG','STOP','GUARD','READY','FUSE','TRANSFORMER','24V'], check:'Check: Emergency Stop Buttons, Safety Guards, Transformer Fuses & 24V DC Supply.', meter:'Red: Control Supply (+24V/110V/220V) | Black: 0V → Continuity உள்ளதா எனப் பார்க்கவும்.'}
+  { id: 'INCHING', title: '1. Inching Not Working — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Inching Push Button (FWD/REV)', detail: 'Inching பட்டன் அழுத்தும்போது NO காண்டாக்ட் மூடி Outgoing வயருக்கு 24V/110V சப்ளை செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: PB Outgoing | Black: 0V Common', keys: ['INCH','JOG','PB'] },
+    { step: 'Step 2: Safety & Guard Interlock Branch', detail: 'Safety Covers, E-Stop மற்றும் Ready ரிலே காண்டாக்ட்கள் வழியாக சப்ளை கடந்து செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Safety Relay Out | Black: 0V Common', keys: ['SAFE','GUARD','READY','EMG'] },
+    { step: 'Step 3: Inching Relay / VFD Jog Input', detail: 'Inching Relay (MFM/MRM/MX5) காயில் அல்லது VFD Jog Terminal-க்கு வோல்டேஜ் வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: Relay Coil A1 / VFD Jog | Black: A2 / 0V', keys: ['MFM','MRM','MX5','MX14','VFD'] },
+    { step: 'Step 4: Brake Release & Motor Output', detail: 'Motor Brake Release காயிலுக்கு சப்ளை சென்று பிரேக் விடுபடுகிறதா & மோட்டாருக்கு 3-Phase செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Brake Coil & U,V,W | Black: Common / Phase', keys: ['BRAKE','MB','MOTOR','M1'] }
+  ]},
+  { id: 'SLOWER', title: '2. Slower Not Working — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Slower Push Button / Selector', detail: 'Slower பட்டன் அல்லது செலக்டர் சுவிட்ச் Outgoing முனையில் சப்ளை வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: Slower Switch Out | Black: 0V Common', keys: ['SLOW','CRAWL','CREEP'] },
+    { step: 'Step 2: Speed Relay & Timer Branch', detail: 'Slow Speed ரிலே ஹோல்டிங் காண்டாக்ட் மற்றும் Timer வழியாக சர்க்யூட் முழுமையடைகிறதா எனப் பார்க்கவும்.', meter: 'Red: Slow Relay Coil | Black: A2 / 0V', keys: ['SPEED','TIMER','RELAY'] },
+    { step: 'Step 3: Speed Potentiometer / VFD Signal', detail: 'Speed Potentiometer அல்லது VFD Low-Speed Reference சிக்னல் சரியாக உள்ளதா எனப் பார்க்கவும்.', meter: 'Red: VFD Speed Input | Black: VFD Common', keys: ['POT','VFD','INVERTER','DRIVE'] }
+  ]},
+  { id: 'RUN', title: '3. Slow / Run / Fast — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Run / Fast Buttons & Holding', detail: 'Run பட்டன் அழுத்தும்போது Contactor / Relay Self-Holding (Latch) ஆகிறதா எனப் பார்க்கவும்.', meter: 'Red: Run Relay Holding | Black: 0V Common', keys: ['RUN','FAST','MX0','MX1','MX2','MX3'] },
+    { step: 'Step 2: Main Contactor / Drive Ready', detail: 'Main Contactor (KM1) அல்லது Inverter-ல் Fault எதுவுமின்றி Run சிக்னல் வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: Contactor A1 / Drive Run | Black: A2 / 0V', keys: ['KM1','INVERTER','DRIVE','MAIN'] },
+    { step: 'Step 3: 3-Phase Incoming & Motor U,V,W', detail: 'Main MCB-லிருந்து Contactor Incoming (L1,L2,L3) & Motor Outgoing (U,V,W)-ல் 415V சமமாக உள்ளதா எனப் பார்க்கவும்.', meter: 'Red: L1,L2,L3 & U,V,W | Black: Phase-to-Phase (415V)', keys: ['M1','NFB','MCB','BRAKE'] }
+  ]},
+  { id: 'FEEDER', title: '4. Feeder On Not Working — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Feeder Switch & Trip Limits', detail: 'Feeder On பட்டன் மற்றும் Paper Jam / Trip Limit Switches NC நிலையில் உள்ளதா எனப் பார்க்கவும்.', meter: 'Red: Feeder Switch Out | Black: 0V Common', keys: ['FEED','TRIP','LIMIT','LS'] },
+    { step: 'Step 2: Double Sheet & Suction Interlock', detail: 'Double Sheet Detector ரிலே & Air Pump Interlock காண்டாக்ட் மூடியுள்ளதா எனப் பார்க்கவும்.', meter: 'Red: Double Sheet Relay | Black: 0V Common', keys: ['DOUBLE','SHEET','SUCTION','AIR'] },
+    { step: 'Step 3: Feeder Clutch / Solenoid Output', detail: 'Feeder Clutch / Solenoid Coil (CY/YV) முனைகளில் வோல்டேஜ் வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: Clutch / Solenoid (+) | Black: 0V (-)', keys: ['CLUTCH','SOLENOID','CY','YV'] }
+  ]},
+  { id: 'IMPRESSION', title: '5. Impression On Not Working — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Impression Switch & Run Interlock', detail: 'மெஷின் Run-ல் இருக்கும்போது Impression On சுவிட்ச் வழியாக சப்ளை செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Impression Switch Out | Black: 0V Common', keys: ['IMP','IMPRESSION','CX4','CX5'] },
+    { step: 'Step 2: Paper Sensor & Cylinder Proximity', detail: 'Paper Sensor (Photo Eye) & Cylinder Proximity Sensor சிக்னல் கொடுக்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Sensor Output Wire | Black: 0V Common', keys: ['SENSOR','PROXIMITY','PHOTO','CYLINDER'] },
+    { step: 'Step 3: Impression Solenoid Valve Output', detail: 'Impression Solenoid Valve-க்கு வோல்டேஜ் சென்று சிலிண்டர் இயங்குகிறதா எனப் பார்க்கவும்.', meter: 'Red: Impression Valve Coil | Black: 0V Common', keys: ['SOLENOID','VALVE','PRESSURE'] }
+  ]},
+  { id: 'AIR', title: '6. Air Motor / Vacuum Pump — முழு சர்க்யூட் (Button to Motor)', steps: [
+    { step: 'Step 1: Air Motor Push Button / Switch', detail: 'Air On பட்டன் அழுத்தும்போது Incoming-லிருந்து Outgoing வயருக்கு Control Supply செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Air PB Outgoing | Black: 0V / Neutral', keys: ['AIR','PUMP','BLOWER','VACUUM'] },
+    { step: 'Step 2: Control Branch & Overload NC (95-96)', detail: 'Thermal Overload Relay-ன் NC காண்டாக்ட் (95-96) & Interlock ரிலே வழியாக சப்ளை கடந்து செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Overload 96 & Relay Out | Black: 0V / Neutral', keys: ['OVERLOAD','THERMAL','MBM','FP','MX13'] },
+    { step: 'Step 3: Air Contactor Coil (A1 - A2)', detail: 'Air Contactor காயில் (A1-A2) முனைகளில் முழு Control Voltage வந்து Plunger உள்ளே இழுக்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Contactor A1 | Black: Contactor A2', keys: ['M4','MBM','COMPRESSOR','CONTACTOR'] },
+    { step: 'Step 4: Incoming 3-Phase Supply (MCB / L1,L2,L3)', detail: 'Air Motor MCB / Fuse வழியாக Contactor மேல் முனைகளுக்கு (L1,L2,L3) 415V 3-Phase வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: L1, L2, L3 Incoming | Black: Phase-to-Phase (415V)', keys: ['MCB','FUSE','415V','400V','POWER'] },
+    { step: 'Step 5: Contactor Outgoing & Motor Output (U,V,W)', detail: 'Contactor கீழ் முனைகளிலும் (T1,T2,T3) மோட்டார் டெர்மினலிலும் (U,V,W) 3-Phase சமமாக உள்ளதா எனப் பார்க்கவும்.', meter: 'Red: Motor U, V, W | Black: Phase-to-Phase (415V)', keys: ['MOTOR','PUMP','BLOWER'] }
+  ]},
+  { id: 'DELIVERY', title: '7. Delivery Motor Not Working — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Delivery Switch & Guard Limits', detail: 'Delivery Guard Cover சுவிட்ச் & Paper Jam Limit Switch மூடியுள்ளதா எனப் பார்க்கவும்.', meter: 'Red: Delivery Guard Out | Black: 0V Common', keys: ['DELIVERY','GUARD','JAM','LIMIT'] },
+    { step: 'Step 2: Delivery Contactor Coil & Overload', detail: 'Delivery Contactor காயில் (A1-A2) & Overload NC காண்டாக்ட் வழியாக சப்ளை செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Contactor A1 | Black: Contactor A2', keys: ['M2','M3','CHAIN','CONVEYOR'] },
+    { step: 'Step 3: 3-Phase Supply & Motor Output (U,V,W)', detail: 'Contactor Incoming & Delivery Motor முனைகளில் 415V 3-Phase சமமாக உள்ளதா எனப் பார்க்கவும்.', meter: 'Red: Motor U, V, W | Black: Phase-to-Phase', keys: ['DELIVERY','MOTOR'] }
+  ]},
+  { id: 'PILE', title: '8. Pile Motor (Feeder/Delivery) — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Pile Up/Down Buttons & Height Sensor', detail: 'Pile Up / Down பட்டன்கள் & Auto Pile Height Limit Switch வேலை செய்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Up/Down PB Out | Black: 0V Common', keys: ['PILE','HOIST','UP','DOWN','TABLE'] },
+    { step: 'Step 2: Over-Travel Limit & Reverse Interlock', detail: 'மேல்/கீழ் Limit Switches & Up/Down Contactor NC Interlock வழியாக காயிலுக்கு சப்ளை செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Up/Down Contactor A1 | Black: A2', keys: ['LIMIT','LS','M8','M9'] },
+    { step: 'Step 3: 3-Phase Supply & Pile Motor Output', detail: 'Up/Down காண்டாக்டர்களின் 3-Phase Incoming & மோட்டார் முனைகளில் 415V வருகிறதா எனப் பார்க்கவும்.', meter: 'Red: Pile Motor U,V,W | Black: Phase-to-Phase', keys: ['PILE','MOTOR'] }
+  ]},
+  { id: 'SAFETY', title: '9. Safety / Ready / E-Stop — முழு சர்க்யூட் சரிபார்ப்பு', steps: [
+    { step: 'Step 1: Control Transformer & Main Fuses', detail: 'Control Transformer-க்கு 415V வந்து Outgoing-ல் 24V DC / 110V AC உருவாகிறதா எனப் பார்க்கவும்.', meter: 'Red: Transformer Out (+) | Black: 0V / Neutral', keys: ['TRANSFORMER','FUSE','MCB','24V'] },
+    { step: 'Step 2: E-Stop & Safety Door Series Loop', detail: 'அனைத்து E-Stop பட்டன்கள் & Safety Guard சுவிட்சுகள் வழியாக தொடர்ச்சியாக சப்ளை செல்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Each E-Stop Terminal | Black: 0V Common', keys: ['EMERGENCY','EMG','STOP','SAFE','GUARD'] },
+    { step: 'Step 3: Master Ready Relay Holding', detail: 'Reset / Ready பட்டன் அழுத்தியவுடன் Master Ready Relay பிடித்துக் கொள்கிறதா எனப் பார்க்கவும்.', meter: 'Red: Master Ready Coil | Black: 0V Common', keys: ['READY','RESET','MASTER'] }
+  ]}
 ];
-
 function loadLib(url) {
-    return new Promise(function(resolve, reject) {
-        var s = document.createElement('script');
-        s.src = url;
-        s.onload = resolve;
-        s.onerror = function() { reject(new Error('Library load failed')); };
-        document.head.appendChild(s);
-    });
+  return new Promise(function(res, rej) {
+    var s = document.createElement('script');
+    s.src = url; s.onload = res; s.onerror = function() { rej(new Error('Load failed')); };
+    document.head.appendChild(s);
+  });
 }
 
 function showPage(num) {
-    if (!pdfUrl) return;
-    var pane = document.getElementById('pdfPane');
-    pane.innerHTML = '';
-    var hdr = document.createElement('div');
-    hdr.style.cssText = 'background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold';
-    hdr.textContent = '📑 Viewing Page ' + num;
-    var emb = document.createElement('embed');
-    emb.src = pdfUrl + '#page=' + num + '&view=FitH';
-    emb.type = 'application/pdf';
-    emb.style.cssText = 'width:100%;flex:1;border:none;';
-    pane.appendChild(hdr);
-    pane.appendChild(emb);
+  if (!pdfUrl) return;
+  var p = document.getElementById('pdfPane');
+  p.innerHTML = '<div style="background:#1e293b;color:#fff;padding:10px 15px;font-size:13px;font-weight:bold">📑 Viewing Page ' + num + '</div>' +
+    '<embed src="' + pdfUrl + '#page=' + num + '&view=FitH" type="application/pdf" style="width:100%;flex:1;border:none;">';
 }
 
 async function loadPdfFile(e) {
-    var file = e.target.files[0];
-    if (!file) return;
-    pdfUrl = URL.createObjectURL(file);
-    showPage(1);
-    pagesData = [];
-    var statusDiv = document.getElementById('status');
-    statusDiv.textContent = '⏳ PDF பகுப்பாய்வு செய்யப்படுகிறது...';
-
-    try {
-        var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
-        if (!window.pdfjsLib) {
-            await loadLib(d1 + 'pdf.min.js');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js';
-        }
-        var arrayBuffer = await file.arrayBuffer();
-        var pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-        var textPages = 0;
-
-        for (var i = 1; i <= pdf.numPages; i++) {
-            var page = await pdf.getPage(i);
-            var txtContent = await page.getTextContent();
-            var pageText = txtContent.items.map(function(it) { return it.str; }).join(' ');
-            if (pageText.trim().length > 10) textPages++;
-            pagesData.push({page: i, text: pageText});
-            if (i % 25 === 0) statusDiv.textContent = '⚡ வாசிக்கப்படுகிறது: ' + i + ' / ' + pdf.numPages + ' பக்கங்கள்...';
-        }
-        statusDiv.innerHTML = textPages > 3 
-            ? '✅ <strong>' + pdf.numPages + ' பக்கங்களும்</strong> தயார்! மேலே உள்ள பட்டன்களை அழுத்திப் பாருங்கள்.'
-            : '⚠️ இது <strong>Scanned Image PDF</strong>! முதலில் <b>PDF24 OCR</b> மூலம் Searchable PDF ஆக்கி அப்லோட் செய்யவும்.';
-        showAllFaults();
-    } catch (err) {
-        statusDiv.textContent = '❌ Error: ' + err.message;
+  var file = e.target.files[0];
+  if (!file) return;
+  pdfUrl = URL.createObjectURL(file);
+  showPage(1);
+  pagesData = [];
+  var st = document.getElementById('status');
+  st.textContent = '⏳ PDF பகுப்பாய்வு செய்யப்படுகிறது...';
+  try {
+    var d1 = String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,112,100,102,46,106,115,47,51,46,49,49,46,49,55,52,47);
+    if (!window.pdfjsLib) { await loadLib(d1 + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = d1 + 'pdf.worker.min.js'; }
+    var pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+    for (var i = 1; i <= pdf.numPages; i++) {
+      var pg = await pdf.getPage(i);
+      var tc = await pg.getTextContent();
+      pagesData.push({page: i, text: tc.items.map(function(it){return it.str;}).join(' ')});
+      if (i % 25 === 0) st.textContent = '⚡ வாசிக்கப்படுகிறது: ' + i + ' / ' + pdf.numPages + '...';
     }
+    st.innerHTML = '✅ <strong>' + pdf.numPages + ' பக்கங்களும்</strong> தயார்! மேலே உள்ள பட்டன்களை அழுத்திப் பாருங்கள்.';
+    showAllFaults();
+  } catch (err) { st.textContent = '❌ Error: ' + err.message; }
 }
 
-function findMatchingPages(keywords) {
-    var matches = [];
-    pagesData.forEach(function(p) {
-        var upper = p.text.toUpperCase();
-        var found = keywords.filter(function(k) { return upper.includes(k); });
-        if (found.length > 0) {
-            var tokens = upper.split(/[\s,;|()\[\]]+/).filter(function(t) { return /^[A-Z0-9\-]{2,10}$/.test(t); });
-            var nearby = [];
-            tokens.forEach(function(tk, idx) {
-                if (found.some(function(f) { return tk.includes(f); })) {
-                    for (var j = Math.max(0, idx - 5); j <= Math.min(tokens.length - 1, idx + 5); j++) {
-                        if (nearby.indexOf(tokens[j]) === -1) nearby.push(tokens[j]);
-                    }
-                }
-            });
-            matches.push({page: p.page, found: found, nearby: nearby.slice(0, 12)});
+function findExactPages(keys) {
+  var m = [];
+  pagesData.forEach(function(p) {
+    if (p.page <= 8) return;
+    var words = p.text.toUpperCase().split(/[^A-Z0-9\-]+/);
+    var found = keys.filter(function(k) { return words.indexOf(k) !== -1; });
+    if (found.length > 0) {
+      var near = [];
+      words.forEach(function(w, idx) {
+        if (found.indexOf(w) !== -1) {
+          for (var j = Math.max(0, idx - 4); j <= Math.min(words.length - 1, idx + 4); j++) {
+            if (words[j].length >= 2 && words[j].length <= 10 && near.indexOf(words[j]) === -1) near.push(words[j]);
+          }
         }
-    });
-    return matches;
+      });
+      m.push({page: p.page, found: found, nearby: near.slice(0, 10)});
+    }
+  });
+  return m;
 }
 
 function renderFaultCard(f) {
-    var pageMatches = findMatchingPages(f.keywords);
-    var firstPage = pageMatches.length > 0 ? pageMatches[0].page : 1;
-    var pagesHtml = pagesData.length === 0 
-        ? '<div style="font-size:12px;color:#64748b;">(PDF அப்லோட் செய்தவுடன் டயகிராம் பக்க எண்கள் & Relays இங்கே தோன்றும்)</div>'
-        : (pageMatches.length > 0 
-            ? pageMatches.slice(0, 5).map(function(m) {
-                return '<div style="margin-top:4px;padding:5px;background:#f1f5f9;border-radius:4px;">' +
-                    '<button class="btn-pg" style="float:right" onclick="showPage(' + m.page + ')">Open Page ' + m.page + '</button>' +
-                    '<strong>Page ' + m.page + ':</strong> ' + m.found.join(', ') + '<br>' +
-                    m.nearby.map(function(w) { return '<span class="wire-tag" onclick="quickTrace(\'' + w + '\')">' + w + '</span>'; }).join('') +
-                    '</div>';
-            }).join('')
-            : '<div style="font-size:12px;color:#b45309;">⚠️ நேரடி பெயர் கிடைக்கவில்லை; தேடல் பெட்டியில் Contactor பெயரைத் தேடவும்.</div>');
-
-    return '<div class="card"><div class="card-hdr"><span>' + f.title + '</span>' +
-        (pagesData.length > 0 ? '<button class="btn-pg" style="background:#0f172a" onclick="showPage(' + firstPage + ')">📄 Page ' + firstPage + '</button>' : '') +
-        '</div><div class="card-body"><div class="step-box">' + f.check + '</div><div class="meter-box">🔴 ' + f.meter + '</div>' + pagesHtml + '</div></div>';
+  var sHtml = f.steps.map(function(s) {
+    var pm = findExactPages(s.keys);
+    var pBtn = (pagesData.length > 0 && pm.length > 0) ? '<div style="margin-top:6px;padding:6px;background:#f1f5f9;border-radius:4px;font-size:12px;"><strong>📑 PDF-ல் இணைந்துள்ள பக்கங்கள்:</strong> ' +
+      pm.slice(0, 4).map(function(m) { return '<button class="btn-pg" style="margin:2px" onclick="showPage(' + m.page + ')">Page ' + m.page + ' (' + m.found.join(',') + ')</button>'; }).join('') +
+      '<div style="margin-top:4px">' + pm[0].nearby.map(function(w) { return '<span class="wire-tag" onclick="quickTrace(\'' + w + '\')">' + w + '</span>'; }).join('') + '</div></div>' : '';
+    return '<div class="step-box"><div style="font-weight:bold;color:#1e3a8a;margin-bottom:3px;">🔹 ' + s.step + '</div><div>' + s.detail + '</div>' +
+      '<div style="color:#b91c1c;font-weight:bold;margin-top:4px;font-size:12px;">🔴 Meter Check: ' + s.meter + '</div>' + pBtn + '</div>';
+  }).join('');
+  return '<div class="card"><div class="card-hdr"><span>' + f.title + '</span></div><div class="card-body">' + sHtml + '</div></div>';
 }
 
 function showAllFaults() { document.getElementById('results').innerHTML = FAULT_DB.map(renderFaultCard).join(''); }
-
 function filterFault(id) {
-    var f = FAULT_DB.find(function(item) { return item.id === id; });
-    if (f) {
-        document.getElementById('results').innerHTML = renderFaultCard(f);
-        var m = findMatchingPages(f.keywords);
-        if (m.length > 0) showPage(m[0].page);
-    }
+  var f = FAULT_DB.find(function(x) { return x.id === id; });
+  if (f) { document.getElementById('results').innerHTML = renderFaultCard(f); var m = findExactPages(f.steps[0].keys); if (m.length > 0) showPage(m[0].page); }
 }
-
-function quickTrace(val) { document.getElementById('q').value = val; customTrace(); }
-
+function quickTrace(v) { document.getElementById('q').value = v; customTrace(); }
 function customTrace() {
-    var term = document.getElementById('q').value.trim().toUpperCase();
-    if (term.length < 2) { showAllFaults(); return; }
-    var matches = findMatchingPages([term]);
-    if (matches.length === 0) {
-        document.getElementById('results').innerHTML = '<p style="color:#dc2626;font-weight:bold;">❌ "' + term + '" இந்த PDF-ல் கிடைக்கவில்லை.</p>';
-        return;
-    }
-    document.getElementById('results').innerHTML = matches.map(function(m) {
-        return '<div class="card"><div class="card-hdr"><span>🔗 Trace: ' + term + ' (Page ' + m.page + ')</span>' +
-            '<button class="btn-pg" style="background:#0f172a" onclick="showPage(' + m.page + ')">📄 Open Page ' + m.page + '</button></div>' +
-            '<div class="card-body"><strong>Connected Components / Wires:</strong><br>' +
-            m.nearby.map(function(w) { return '<span class="wire-tag" onclick="quickTrace(\'' + w + '\')">' + w + '</span>'; }).join('') +
-            '</div></div>';
-    }).join('');
+  var t = document.getElementById('q').value.trim().toUpperCase();
+  if (t.length < 2) { showAllFaults(); return; }
+  var m = findExactPages([t]);
+  if (m.length === 0) { document.getElementById('results').innerHTML = '<p style="color:#dc2626;font-weight:bold;">❌ "' + t + '" கிடைக்கவில்லை.</p>'; return; }
+  document.getElementById('results').innerHTML = m.map(function(x) {
+    return '<div class="card"><div class="card-hdr"><span>🔗 Trace: ' + t + ' (Page ' + x.page + ')</span><button class="btn-pg" style="background:#0f172a" onclick="showPage(' + x.page + ')">📄 Open Page ' + x.page + '</button></div>' +
+      '<div class="card-body"><strong>இணைந்துள்ள Components / Wires:</strong><br>' + x.nearby.map(function(w) { return '<span class="wire-tag" onclick="quickTrace(\'' + w + '\')">' + w + '</span>'; }).join('') + '</div></div>';
+  }).join('');
 }
-
 showAllFaults();
 </script>
 </body>
